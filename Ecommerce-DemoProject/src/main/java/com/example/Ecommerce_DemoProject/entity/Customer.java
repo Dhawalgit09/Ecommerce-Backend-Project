@@ -1,14 +1,24 @@
 package com.example.Ecommerce_DemoProject.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.apache.catalina.User;
 
+import java.util.UUID;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "customer")
 public class Customer extends BaseEntity {
 
     @Id
-    private Long userId;
+    private UUID userId;
 
     @MapsId
     @OneToOne
