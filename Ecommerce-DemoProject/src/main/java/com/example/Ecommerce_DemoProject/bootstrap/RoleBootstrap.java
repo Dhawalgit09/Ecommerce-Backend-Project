@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.bootstrap;
 import com.example.Ecommerce_DemoProject.entity.Role;
 import com.example.Ecommerce_DemoProject.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class RoleBootstrap implements CommandLineRunner {
 
+    @Autowired
     private RoleRepository roleRepository;
     @Override
     public void run(String... args) throws Exception {
