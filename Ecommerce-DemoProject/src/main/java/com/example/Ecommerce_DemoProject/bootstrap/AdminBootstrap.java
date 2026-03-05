@@ -33,10 +33,10 @@ public class AdminBootstrap implements CommandLineRunner {
         User admin = new User();
         admin.setEmail(adminEmail);
         admin.setPassword(passwordEncoder.encode("Admin@123"));
-        admin.setIsActive(true);
-        admin.setIsDeleted(false);
-        admin.setIsLocked(false);
-        admin.setIsExpired(false);
+        admin.setActive(true);
+        admin.setDeleted(false);
+        admin.setLocked(false);
+        admin.setExpired(false);
         admin.setInvalidAttemptCount(0);
 
         admin.getRoles().add(adminRole);

@@ -22,15 +22,17 @@ public class UserToken {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(unique = true)
+    @Column(nullable = false, unique = true)
     private String token;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private TokenType tokenType;
 
+    @Column(nullable = false)
     private LocalDateTime expiryDate;
 
-    private Boolean isUsed = false;
+    private boolean isUsed = false;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

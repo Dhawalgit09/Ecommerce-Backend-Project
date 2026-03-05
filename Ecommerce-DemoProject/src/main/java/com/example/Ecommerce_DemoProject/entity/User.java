@@ -29,10 +29,20 @@ public class User extends BaseEntity {
     private String middleName;
     private String lastName;
 
-    private Boolean isDeleted = false;
-    private Boolean isActive = false;
-    private Boolean isExpired = false;
-    private Boolean isLocked = false;
+    @Column(nullable = false)
+    private String phoneNumber;
+
+    @Column(nullable = false)
+    private boolean isDeleted = false;
+
+    @Column(nullable = false)
+    private boolean isActive = false;
+
+    @Column(nullable = false)
+    private boolean isExpired = false;
+
+    @Column(nullable = false)
+    private boolean isLocked = false;
 
     private Integer invalidAttemptCount = 0;
     private LocalDateTime passwordUpdateDate;
