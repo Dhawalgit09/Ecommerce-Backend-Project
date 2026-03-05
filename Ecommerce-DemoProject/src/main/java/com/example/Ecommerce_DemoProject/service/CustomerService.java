@@ -5,9 +5,7 @@ import com.example.Ecommerce_DemoProject.entity.Role;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.entity.UserToken;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
-import com.example.Ecommerce_DemoProject.exception.EmailAlreadyExistsException;
-import com.example.Ecommerce_DemoProject.exception.PasswordMismatchException;
-import com.example.Ecommerce_DemoProject.exception.RoleNotFoundException;
+import com.example.Ecommerce_DemoProject.exception.*;
 import com.example.Ecommerce_DemoProject.repository.RoleRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import com.example.Ecommerce_DemoProject.repository.UserTokenRepository;
@@ -75,5 +73,50 @@ public class CustomerService {
 
         // 6️⃣ Trigger async email (we add later)
         emailService.sendActivationEmail(user.getEmail(), tokenValue);
+    }
+
+
+    public void activateCustomer(String token) {
+
+        UserToken userToken = tokenRepository.findByToken(token);
+
+        if(userToken == null) {
+            throw new InvalidActivationTokenException();
+        }
+
+        if(userToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+
+            User user = userToken.getUser();
+
+            tokenRepository.delete(userToken);
+
+            UserToken newToken = generateNewToken(user);
+
+            emailService.sendActivationEmail(user.getEmail(), newToken.getToken());
+            tokenRepository.save(newToken);
+            throw new ActivationTokenExpiredException();
+        }
+
+        User user = userToken.getUser();
+        user.setActive(true);
+
+        userRepository.save(user);
+
+        tokenRepository.delete(userToken);
+    }
+
+
+    private UserToken generateNewToken(User user) {
+
+        String tokenValue = UUID.randomUUID().toString();
+
+        UserToken newToken = new UserToken();
+        newToken.setToken(tokenValue);
+        newToken.setUser(user);
+        newToken.setExpiryDate(LocalDateTime.now().plusHours(3));
+        newToken.setTokenType(TokenType.ACTIVATION);
+        newToken.setUsed(false);
+
+        return tokenRepository.save(newToken);
     }
 }

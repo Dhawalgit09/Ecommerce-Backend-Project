@@ -11,4 +11,6 @@ public interface UserTokenRepository extends JpaRepository<UserToken, UUID> {
 
     void deleteByUserAndTokenTypeAndIsUsedFalse(User user, TokenType tokenType);
 
+    UserToken findByToken(String token);
+
 }
