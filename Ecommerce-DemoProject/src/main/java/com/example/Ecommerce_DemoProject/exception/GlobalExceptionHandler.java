@@ -1,0 +1,67 @@
+package com.example.Ecommerce_DemoProject.exception;
+
+import com.example.Ecommerce_DemoProject.dto.ErrorResponseDto;
+import org.springframework.http.*;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponseDto> handleBusinessException(
+            BusinessException ex
+    ) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                HttpStatus.BAD_REQUEST.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponseDto> handleGenericException(
+            Exception ex
+    ) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                "Something went wrong",
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDto> handleValidationException(
+            MethodArgumentNotValidException ex
+    ) {
+
+        Map<String, String> validationErrors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                validationErrors.put(
+                        error.getField(),
+                        error.getDefaultMessage()
+                )
+        );
+
+        ErrorResponseDto response = new ErrorResponseDto(
+                "Validation Failed",
+                HttpStatus.BAD_REQUEST.value(),
+                validationErrors,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+}
