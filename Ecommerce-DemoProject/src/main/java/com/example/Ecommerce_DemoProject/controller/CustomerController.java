@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
+import com.example.Ecommerce_DemoProject.dto.ResendActivationRequestDto;
 import com.example.Ecommerce_DemoProject.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +33,27 @@ public class CustomerController {
     }
 
     @PutMapping("/activate")
-    public ResponseEntity<?> activateCustomer(@RequestParam String token) {
+    public ResponseEntity<ApiResponseDto> activateCustomer(@RequestParam String token) {
         customerService.activateCustomer(token);
-        return ResponseEntity.ok("Customer activated successfully");
+        ApiResponseDto response = new ApiResponseDto(
+                "Customer activated successfully",
+                HttpStatus.OK.value(),
+                LocalDateTime.now()
+        );
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PostMapping("/resendactivation")
+    public ResponseEntity<ApiResponseDto> resendActivationLink(@Valid @RequestBody ResendActivationRequestDto request) {
+
+        customerService.resendActivationLink(request.getEmail());
+
+        ApiResponseDto response = new ApiResponseDto(
+                "Activation link sent successfully",
+                HttpStatus.OK.value(),
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

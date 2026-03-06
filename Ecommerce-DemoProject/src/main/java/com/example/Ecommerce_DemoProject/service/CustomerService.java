@@ -119,4 +119,24 @@ public class CustomerService {
 
         return tokenRepository.save(newToken);
     }
+
+
+    public void resendActivationLink(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
+
+        if (user.isActive()) {
+            throw new AccountAlreadyActivatedException();
+        }
+
+        tokenRepository.deleteByUserAndTokenTypeAndIsUsedFalse(
+                user,
+                TokenType.ACTIVATION
+        );
+
+        UserToken newToken = generateNewToken(user);
+
+        emailService.sendActivationEmail(user.getEmail(), newToken.getToken());
+    }
 }
