@@ -27,5 +27,6 @@ public class Seller extends BaseEntity{
     private String gst;
     private String companyName;
     private String companyContact;
+    private String companyAddress;
 
 }

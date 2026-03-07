@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/customer")
+@RequestMapping("/customer")
 @RequiredArgsConstructor
 public class CustomerController {
 

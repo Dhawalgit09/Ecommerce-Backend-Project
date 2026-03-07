@@ -1,11 +1,13 @@
 package com.example.Ecommerce_DemoProject.service;
 
 import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
+import com.example.Ecommerce_DemoProject.entity.Customer;
 import com.example.Ecommerce_DemoProject.entity.Role;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.entity.UserToken;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.RoleRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import com.example.Ecommerce_DemoProject.repository.UserTokenRepository;
@@ -26,6 +28,7 @@ public class CustomerService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserTokenRepository tokenRepository;
+    private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
 
@@ -53,6 +56,12 @@ public class CustomerService {
         user.setRoles(Set.of(customerRole));
 
         userRepository.save(user);
+
+        Customer customer = new Customer();
+        customer.setUser(user);
+        customer.setContact(request.getPhoneNumber());
+
+        customerRepository.save(customer);
 
         tokenRepository.deleteByUserAndTokenTypeAndIsUsedFalse(
                 user,

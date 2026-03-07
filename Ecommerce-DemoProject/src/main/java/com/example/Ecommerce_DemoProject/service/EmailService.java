@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.service;
 
+import com.example.Ecommerce_DemoProject.exception.EmailSendException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -30,5 +31,30 @@ public class EmailService {
         );
 
         mailSender.send(message);
+    }
+
+    @Async
+    public void sendSellerRegistrationEmail(String email) {
+
+        try {
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(email);
+            message.setSubject("Seller Registration Successful");
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your seller account has been successfully registered.\n" +
+                            "It is currently pending admin approval.\n\n" +
+                            "You will receive another email once the account is approved.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send seller registration email");
+        }
     }
 }

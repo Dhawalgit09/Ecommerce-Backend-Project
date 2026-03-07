@@ -19,6 +19,7 @@ public class CustomerRegisterRequestDto {
     private String email;
 
     @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^[6-9]\\d{9}$")
     private String phoneNumber;
 
     @NotBlank(message = "Password is required")
