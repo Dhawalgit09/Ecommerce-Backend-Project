@@ -63,4 +63,77 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(InvalidEmailException.class)
+    public ResponseEntity<ErrorResponseDto> handleInvalidEmail(InvalidEmailException ex) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(AccountNotActivatedException.class)
+    public ResponseEntity<ErrorResponseDto> handleAccountNotActivated(AccountNotActivatedException ex) {
+
+        HttpStatus status = HttpStatus.FORBIDDEN;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<ErrorResponseDto> handleAccountLocked(AccountLockedException ex) {
+
+        HttpStatus status = HttpStatus.LOCKED;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<ErrorResponseDto> handleInvalidPassword(InvalidPasswordException ex) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(UnauthorizedRoleException.class)
+    public ResponseEntity<ErrorResponseDto> handleUnauthorizedRole(UnauthorizedRoleException ex) {
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                HttpStatus.FORBIDDEN.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
 }

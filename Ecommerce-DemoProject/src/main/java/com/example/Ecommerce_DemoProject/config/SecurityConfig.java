@@ -54,8 +54,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/customer/register","/customer/activate","/customer/resendactivation","/seller/register",
-                                "/api/login"
+                                "/customer/register","/customer/activate","/customer/resendactivation","/seller/register","/auth/refresh-token",
+                                "/login/*"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

@@ -17,7 +17,7 @@ public class EmailService {
     public void sendActivationEmail(String toEmail, String token) {
 
         String activationLink =
-                "http://localhost:8080/api/customer/activate?token=" + token;
+                "http://localhost:8080/customer/activate?token=" + token;
 
         SimpleMailMessage message = new SimpleMailMessage();
 
