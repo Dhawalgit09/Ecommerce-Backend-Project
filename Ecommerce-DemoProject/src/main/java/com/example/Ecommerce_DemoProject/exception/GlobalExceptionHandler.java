@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.exception;
 
 import com.example.Ecommerce_DemoProject.dto.ErrorResponseDto;
 import org.springframework.http.*;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
@@ -135,5 +136,45 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
+    public ResponseEntity<?> handleUnauthorized(AuthenticationCredentialsNotFoundException ex) {
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", 401);
+        response.put("message", "User is not logged in");
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponseDto> handleInvalidToken(InvalidTokenException ex) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(TokenAlreadyLoggedOutException.class)
+    public ResponseEntity<ErrorResponseDto> handleTokenAlreadyLoggedOut(TokenAlreadyLoggedOutException ex) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
     }
 }

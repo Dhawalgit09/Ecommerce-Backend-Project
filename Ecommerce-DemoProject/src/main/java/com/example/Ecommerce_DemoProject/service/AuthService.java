@@ -3,21 +3,32 @@ package com.example.Ecommerce_DemoProject.service;
 import com.example.Ecommerce_DemoProject.dto.LoginRequestDto;
 import com.example.Ecommerce_DemoProject.dto.LoginResponseDto;
 import com.example.Ecommerce_DemoProject.dto.RefreshTokenRequestDto;
+import com.example.Ecommerce_DemoProject.entity.BlacklistedToken;
 import com.example.Ecommerce_DemoProject.entity.User;
+import com.example.Ecommerce_DemoProject.entity.UserToken;
+import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
+import com.example.Ecommerce_DemoProject.repository.UserTokenRepository;
 import com.example.Ecommerce_DemoProject.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final BlacklistedTokenRepository blacklistedTokenRepository;
+    private final UserTokenRepository userTokenRepository;
 
     public LoginResponseDto loginCustomer(LoginRequestDto request) {
         return login(request, "ROLE_CUSTOMER");
@@ -70,6 +81,13 @@ public class AuthService {
 
         String accessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
         String refreshToken = jwtUtil.generateRefreshToken(user.getEmail());
+        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
+        UserToken token = new UserToken();
+        token.setToken(refreshToken);
+        token.setUser(user);
+        token.setExpiryDate(LocalDateTime.now().plusHours(24));
+        token.setTokenType(TokenType.REFRESH);
+        userTokenRepository.save(token);
 
         return new LoginResponseDto(accessToken,refreshToken);
     }
@@ -88,5 +106,26 @@ public class AuthService {
         String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
 
         return new LoginResponseDto(newAccessToken, request.getRefreshToken());
+    }
+
+
+    public void logout(String token) throws TokenAlreadyLoggedOutException {
+
+        if (token == null || !token.startsWith("Bearer ")) {
+            throw new InvalidTokenException("Authorization token missing");
+        }
+
+        token = token.substring(7);
+
+        if (blacklistedTokenRepository.existsByToken(token)) {
+            throw new TokenAlreadyLoggedOutException("Token already logged out");
+        }
+
+        BlacklistedToken blacklistedToken = BlacklistedToken.builder()
+                .token(token)
+                .blacklistedAt(LocalDateTime.now())
+                .build();
+
+        blacklistedTokenRepository.save(blacklistedToken);
     }
 }

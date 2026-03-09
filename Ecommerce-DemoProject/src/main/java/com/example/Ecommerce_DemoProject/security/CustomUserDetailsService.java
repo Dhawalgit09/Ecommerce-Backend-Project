@@ -36,7 +36,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 user.getRoles().stream()
                         .map(role ->
                                 new SimpleGrantedAuthority(
-                                        "ROLE_" + role.getAuthority()
+                                        role.getAuthority()
                                 )
                         )
                         .toList()

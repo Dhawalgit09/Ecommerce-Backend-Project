@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.config;
 
+import com.example.Ecommerce_DemoProject.security.CustomAuthenticationEntryPoint;
 import com.example.Ecommerce_DemoProject.security.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.*;
@@ -12,6 +13,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import com.example.Ecommerce_DemoProject.security.JwtAuthenticationFilter;
+import com.example.Ecommerce_DemoProject.security.JwtUtil;
+import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -19,7 +24,9 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
-
+    private final JwtUtil jwtUtil;
+    private final BlacklistedTokenRepository blacklistedTokenRepository;
+    private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -49,18 +56,37 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(customAuthenticationEntryPoint))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/customer/register","/customer/activate","/customer/resendactivation","/seller/register","/auth/refresh-token",
-                                "/login/*"
+                                "/customer/register",
+                                "/customer/activate",
+                                "/customer/resendactivation",
+                                "/seller/register",
+                                "/auth/refresh-token",
+                                "/login/customer",
+                                "/login/seller",
+                                "/login/admin"
                         ).permitAll()
+
+                        .requestMatchers("/logout/customer").hasRole("CUSTOMER")
+                        .requestMatchers("/logout/seller").hasRole("SELLER")
+                        .requestMatchers("/logout/admin").hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
-                .authenticationProvider(authenticationProvider());
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(jwtAuthenticationFilter(),
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    @Bean
+    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+        return new JwtAuthenticationFilter(jwtUtil, userDetailsService, blacklistedTokenRepository);
     }
 }

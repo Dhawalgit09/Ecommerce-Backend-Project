@@ -17,9 +17,17 @@ import java.util.Set;
 @Component
 public class JwtUtil {
 
-    private final SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);;
+//    private final SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);;
+//
+//    private final long EXPIRATION = 86400000;
 
-    private final long EXPIRATION = 86400000;
+    private final String SECRET =
+            "my-super-secure-secret-key-for-jwt-authentication-1234567890";
+
+    private final SecretKey key =
+            Keys.hmacShaKeyFor(SECRET.getBytes());
+
+    private final long EXPIRATION = 15 * 60 * 1000;
 
     public String generateToken(String email, Set<Role> roles) {
 
