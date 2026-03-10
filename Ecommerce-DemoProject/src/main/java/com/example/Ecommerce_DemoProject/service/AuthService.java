@@ -69,7 +69,7 @@ public class AuthService {
 
             userRepository.save(user);
 
-            throw new InvalidPasswordException("Invalid_password" + " " + "Invalid attempt counts :" + "  " + attempts);
+            throw new InvalidPasswordException("Invalid_password" + "    " + "Invalid attempt counts :" + "  " + attempts);
         }
 
         boolean hasRole = user.getRoles().stream()
