@@ -1,14 +1,13 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.LoginRequestDto;
-import com.example.Ecommerce_DemoProject.dto.LoginResponseDto;
-import com.example.Ecommerce_DemoProject.dto.RefreshTokenRequestDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.entity.BlacklistedToken;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.entity.UserToken;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
 import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
+import com.example.Ecommerce_DemoProject.repository.TokenRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import com.example.Ecommerce_DemoProject.repository.UserTokenRepository;
 import com.example.Ecommerce_DemoProject.security.JwtUtil;
@@ -18,10 +17,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(noRollbackFor = InvalidPasswordException.class)
 public class AuthService {
 
     private final UserRepository userRepository;
@@ -29,6 +29,8 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
     private final UserTokenRepository userTokenRepository;
+    private final TokenRepository tokenRepository;
+    private final EmailService emailService;
 
     public LoginResponseDto loginCustomer(LoginRequestDto request) {
         return login(request, "ROLE_CUSTOMER");
@@ -60,13 +62,14 @@ public class AuthService {
             int attempts = user.getInvalidAttemptCount() + 1;
             user.setInvalidAttemptCount(attempts);
 
-            if (attempts >= 3) {
+            if (attempts >= 2) {
                 user.setLocked(true);
+                user.setInvalidAttemptCount(0);
             }
 
             userRepository.save(user);
 
-            throw new InvalidPasswordException("Invalid password");
+            throw new InvalidPasswordException("Invalid_password" + " " + "Invalid attempt counts :" + "  " + attempts);
         }
 
         boolean hasRole = user.getRoles().stream()
@@ -127,5 +130,72 @@ public class AuthService {
                 .build();
 
         blacklistedTokenRepository.save(blacklistedToken);
+    }
+
+    public void generateResetToken(ForgotPasswordRequestDto requestDto) {
+
+        User user = userRepository.findByEmail(requestDto.getEmail())
+                .orElseThrow(() ->
+                        new EmailNotExistsException("User with this email does not exist"));
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("Account is not activated");
+        }
+
+        // 3️⃣ Delete previous reset tokens
+        userTokenRepository.deleteByUserAndTokenType(user, TokenType.RESET);
+
+        // 4️⃣ Generate token
+        String token = UUID.randomUUID().toString();
+
+        // 5️⃣ Save token
+        UserToken userToken = new UserToken();
+        userToken.setToken(token);
+        userToken.setTokenType(TokenType.RESET);
+        userToken.setUser(user);
+        userToken.setExpiryDate(LocalDateTime.now().plusMinutes(15));
+        userToken.setUsed(false);
+
+        userTokenRepository.save(userToken);
+
+        emailService.sendForgotPasswordEmail(user.getEmail(), token);
+
+    }
+
+    public void resetPassword(ResetPasswordRequestDto requestDto) {
+
+        if(!requestDto.getPassword().equals(requestDto.getConfirmPassword())){
+            throw new PasswordMismatchException();
+        }
+
+        UserToken userToken = userTokenRepository.findByToken(requestDto.getToken());
+        if (userToken == null) {
+            throw new InvalidTokenException("Invalid reset password token");
+        }
+        if(userToken.getTokenType() != TokenType.RESET){
+            throw new InvalidTokenException("Invalid token type");
+        }
+
+        if(userToken.isUsed()){
+            throw new InvalidTokenException("Token already used");
+        }
+
+        if(userToken.getExpiryDate().isBefore(LocalDateTime.now())){
+
+            userTokenRepository.delete(userToken);
+
+            throw new TokenExpiredException("Reset password token has expired");
+        }
+
+        User user = userToken.getUser();
+
+        user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
+
+        userRepository.save(user);
+
+        userTokenRepository.delete(userToken);
+
+        // 9️⃣ Send confirmation email
+        emailService.sendPasswordResetSuccessEmail(user.getEmail());
     }
 }

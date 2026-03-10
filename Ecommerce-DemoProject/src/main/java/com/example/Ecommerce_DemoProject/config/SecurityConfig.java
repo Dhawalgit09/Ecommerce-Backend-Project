@@ -69,7 +69,9 @@ public class SecurityConfig {
                                 "/auth/refresh-token",
                                 "/login/customer",
                                 "/login/seller",
-                                "/login/admin"
+                                "/login/admin",
+                                "/auth/forgot-password",
+                                "/auth/reset-password"
                         ).permitAll()
 
                         .requestMatchers("/logout/customer").hasRole("CUSTOMER")

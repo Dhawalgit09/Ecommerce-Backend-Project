@@ -1,14 +1,13 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.LoginResponseDto;
-import com.example.Ecommerce_DemoProject.dto.RefreshTokenRequestDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/auth")
@@ -22,5 +21,38 @@ public class AuthController {
             @RequestBody RefreshTokenRequestDto request) {
 
         return ResponseEntity.ok(authService.refreshToken(request));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponseDto> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequestDto requestDto) {
+
+        authService.generateResetToken(requestDto);
+
+        ApiResponseDto response =
+                new ApiResponseDto(
+                        "If the email exists, a password reset link has been sent",
+                        200,
+                        LocalDateTime.now()
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    @PutMapping("/reset-password")
+    public ResponseEntity<ApiResponseDto> resetPassword(
+            @Valid @RequestBody ResetPasswordRequestDto requestDto){
+
+        authService.resetPassword(requestDto);
+
+        ApiResponseDto response =
+                new ApiResponseDto(
+                        "Password reset successfully",
+                        200,
+                        LocalDateTime.now()
+                );
+
+        return ResponseEntity.ok(response);
     }
 }

@@ -57,4 +57,60 @@ public class EmailService {
             throw new EmailSendException("Failed to send seller registration email");
         }
     }
+
+    @Async
+    public void sendForgotPasswordEmail(String toEmail, String token) {
+
+        try {
+
+            String resetLink =
+                    "http://localhost:8080/auth/reset-password?token=" + token;
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(toEmail);
+            message.setSubject("Reset Your Password");
+
+            message.setText(
+                    "Hello,\n\n" +
+                            "We received a request to reset your password.\n\n" +
+                            "Please click the link below to reset your password:\n" +
+                            resetLink + "\n\n" +
+                            "This link will expire in 15 minutes.\n\n" +
+                            "If you did not request a password reset, please ignore this email.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send forgot password email");
+        }
+    }
+
+    @Async
+    public void sendPasswordResetSuccessEmail(String email){
+
+        try {
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(email);
+            message.setSubject("Password Updated Successfully");
+
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your password has been successfully updated.\n\n" +
+                            "If you did not perform this action, please contact support immediately.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send password reset confirmation email");
+        }
+    }
 }
