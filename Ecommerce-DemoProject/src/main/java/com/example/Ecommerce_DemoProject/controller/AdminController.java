@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
 import com.example.Ecommerce_DemoProject.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -31,5 +32,17 @@ public class AdminController {
                 sort,
                 email
         );
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/sellers")
+    public Page<AdminSellerResponseDto> getAllSellers(
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(defaultValue = "0") int pageOffset,
+            @RequestParam(defaultValue = "user.id") String sort,
+            @RequestParam(required = false) String email
+    ) {
+
+        return adminService.getAllSellers(pageSize, pageOffset, sort, email);
     }
 }
