@@ -4,8 +4,12 @@ import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Customer;
 import com.example.Ecommerce_DemoProject.entity.Seller;
+import com.example.Ecommerce_DemoProject.entity.User;
+import com.example.Ecommerce_DemoProject.exception.CustomerAlreadyActiveException;
+import com.example.Ecommerce_DemoProject.exception.CustomerNotFoundException;
 import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.SellerRepository;
+import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -13,12 +17,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class AdminService {
 
     private final CustomerRepository customerRepository;
     private final SellerRepository sellerRepository;
+    private final UserRepository userRepository;
+    private final EmailService emailService;
 
     private AdminCustomerResponseDto convertCustomerToDto(Customer customer) {
 
@@ -99,6 +107,32 @@ public class AdminService {
         }
 
         return sellers.map(this::convertSellerToDto);
+    }
+
+    public void activateCustomer(UUID customerId) {
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() ->
+                        new CustomerNotFoundException(
+                                "Customer not found with id: " + customerId
+                        )
+                );
+
+        User user = customer.getUser();
+
+        if (user.isDeleted()) {
+            throw new CustomerNotFoundException("Customer account does not exist");
+        }
+
+        if (user.isActive()) {
+            throw new CustomerAlreadyActiveException("Customer account is already active");
+        }
+
+        user.setActive(true);
+
+        userRepository.save(user);
+
+        emailService.sendCustomerActivationEmail(user.getEmail());
     }
 }
 

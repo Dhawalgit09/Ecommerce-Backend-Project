@@ -2,14 +2,17 @@ package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -44,5 +47,22 @@ public class AdminController {
     ) {
 
         return adminService.getAllSellers(pageSize, pageOffset, sort, email);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/customers/{customerId}/activate")
+    public ResponseEntity<ApiResponseDto> activateCustomer(
+            @PathVariable UUID customerId
+    ) {
+
+        adminService.activateCustomer(customerId);
+
+        ApiResponseDto response = new ApiResponseDto(
+                "Customer account activated successfully",
+                HttpStatus.OK.value(),
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

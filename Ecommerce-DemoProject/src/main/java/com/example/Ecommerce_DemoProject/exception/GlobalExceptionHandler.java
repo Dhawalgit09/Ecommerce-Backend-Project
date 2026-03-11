@@ -1,7 +1,9 @@
 package com.example.Ecommerce_DemoProject.exception;
 
+import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.ErrorResponseDto;
 import org.springframework.http.*;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
@@ -176,5 +178,63 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(CustomerNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleCustomerNotFound(CustomerNotFoundException ex) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(CustomerAlreadyActiveException.class)
+    public ResponseEntity<ErrorResponseDto> handleCustomerAlreadyActive(CustomerAlreadyActiveException ex) {
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
+
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponseDto> handleTypeMismatch(Exception ex) {
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                "Invalid ID format. Please provide a valid UUID.",
+                HttpStatus.BAD_REQUEST.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponseDto> handleAccessDenied(
+            AccessDeniedException ex
+    ) {
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                "You do not have permission to access this resource",
+                HttpStatus.FORBIDDEN.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
     }
 }

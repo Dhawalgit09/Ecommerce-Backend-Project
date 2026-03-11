@@ -113,4 +113,29 @@ public class EmailService {
             throw new EmailSendException("Failed to send password reset confirmation email");
         }
     }
+
+    @Async
+    public void sendCustomerActivationEmail(String email) {
+
+        try {
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(email);
+            message.setSubject("Account Activated Successfully");
+
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your account has been successfully activated by the administrator.\n\n" +
+                            "You can now login to the platform.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send customer activation confirmation email");
+        }
+    }
 }
