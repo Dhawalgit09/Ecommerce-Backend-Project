@@ -80,4 +80,21 @@ public class AdminController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/sellers/{sellerId}/activate")
+    public ResponseEntity<ApiResponseDto> activateSeller(
+            @PathVariable UUID sellerId
+    ) {
+
+        adminService.activateSeller(sellerId);
+
+        ApiResponseDto response = new ApiResponseDto(
+                "Seller account activated successfully",
+                HttpStatus.OK.value(),
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }

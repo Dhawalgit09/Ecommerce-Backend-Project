@@ -195,21 +195,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, status);
     }
 
-    @ExceptionHandler(CustomerAlreadyActiveException.class)
-    public ResponseEntity<ErrorResponseDto> handleCustomerAlreadyActive(CustomerAlreadyActiveException ex) {
-
-        HttpStatus status = HttpStatus.BAD_REQUEST;
-
-        ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
-                status.value(),
-                null,
-                LocalDateTime.now()
-        );
-
-        return new ResponseEntity<>(error, status);
-    }
-
     @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponseDto> handleTypeMismatch(Exception ex) {
 
@@ -236,5 +221,20 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(SellerNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleSellerNotFound(SellerNotFoundException ex) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
     }
 }

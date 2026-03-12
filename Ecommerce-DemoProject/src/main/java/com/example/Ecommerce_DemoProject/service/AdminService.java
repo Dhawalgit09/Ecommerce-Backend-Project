@@ -7,6 +7,8 @@ import com.example.Ecommerce_DemoProject.entity.Seller;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.exception.CustomerAlreadyActiveException;
 import com.example.Ecommerce_DemoProject.exception.CustomerNotFoundException;
+import com.example.Ecommerce_DemoProject.exception.SellerAlreadyActiveException;
+import com.example.Ecommerce_DemoProject.exception.SellerNotFoundException;
 import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.SellerRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
@@ -158,6 +160,29 @@ public class AdminService {
         userRepository.save(user);
 
         emailService.sendCustomerDeactivationEmail(user.getEmail());
+    }
+
+    @Transactional
+    public void activateSeller(UUID sellerId) {
+
+        Seller seller = sellerRepository.findById(sellerId)
+                .orElseThrow(() -> new SellerNotFoundException("Seller not found with id: " + sellerId));
+
+        User user = seller.getUser();
+
+        if (user.isDeleted()) {
+            throw new SellerNotFoundException("Seller account does not exist");
+        }
+
+        if (user.isActive()) {
+            throw new SellerAlreadyActiveException("Seller account is already active");
+        }
+
+        user.setActive(true);
+
+        userRepository.save(user);
+
+        emailService.sendSellerActivationEmail(user.getEmail());
     }
 }
 

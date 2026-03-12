@@ -163,4 +163,30 @@ public class EmailService {
             throw new EmailSendException("Failed to send customer deactivation email");
         }
     }
+
+    @Async
+    public void sendSellerActivationEmail(String email) {
+
+        try {
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(email);
+            message.setSubject("Seller Account Activated Successfully");
+
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your seller account has been successfully activated by the administrator.\n\n" +
+                            "You can now login and start listing your products on the platform.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send seller activation confirmation email");
+        }
+    }
+
 }
