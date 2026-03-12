@@ -65,4 +65,19 @@ public class AdminController {
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+    @PatchMapping("customers/{customerId}/deactivate")
+    public ResponseEntity<ApiResponseDto> deactivateCustomer(
+            @PathVariable UUID customerId) {
+
+        adminService.deactivateCustomer(customerId);
+
+        ApiResponseDto response = new ApiResponseDto(
+                "Customer account deactivated successfully",
+                HttpStatus.OK.value(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.ok(response);
+    }
 }

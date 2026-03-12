@@ -138,4 +138,29 @@ public class EmailService {
             throw new EmailSendException("Failed to send customer activation confirmation email");
         }
     }
+
+    @Async
+    public void sendCustomerDeactivationEmail(String email) {
+
+        try {
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(email);
+            message.setSubject("Account Deactivated");
+
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your account has been deactivated by the administrator.\n\n" +
+                            "If you believe this action was taken in error, please contact support.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send customer deactivation email");
+        }
+    }
 }

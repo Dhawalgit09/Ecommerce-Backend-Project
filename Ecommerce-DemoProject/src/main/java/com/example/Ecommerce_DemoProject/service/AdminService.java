@@ -10,6 +10,7 @@ import com.example.Ecommerce_DemoProject.exception.CustomerNotFoundException;
 import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.SellerRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -133,6 +134,30 @@ public class AdminService {
         userRepository.save(user);
 
         emailService.sendCustomerActivationEmail(user.getEmail());
+    }
+
+    @Transactional
+    public void deactivateCustomer(UUID customerId) {
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() ->
+                        new CustomerNotFoundException("Customer not found"));
+
+        User user = customer.getUser();
+
+        if (!user.isActive()) {
+            return;
+        }
+
+        if (user.isDeleted()) {
+            throw new IllegalStateException("Customer account already deleted");
+        }
+
+        user.setActive(false);
+
+        userRepository.save(user);
+
+        emailService.sendCustomerDeactivationEmail(user.getEmail());
     }
 }
 

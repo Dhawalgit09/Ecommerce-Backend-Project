@@ -130,6 +130,13 @@ public class AuthService {
                 .build();
 
         blacklistedTokenRepository.save(blacklistedToken);
+
+        String email = jwtUtil.extractEmail(token);
+
+        User user = userRepository.findByEmailAndIsDeletedFalse(email)
+                .orElseThrow(() -> new InvalidEmailException("User not found"));
+
+        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
     }
 
     public void generateResetToken(ForgotPasswordRequestDto requestDto) {
@@ -195,7 +202,7 @@ public class AuthService {
         user.setLocked(false);
 
         userRepository.save(user);
-        
+
         userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
 
         userTokenRepository.delete(userToken);
