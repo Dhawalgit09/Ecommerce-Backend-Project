@@ -49,6 +49,13 @@ public class AuthService {
         User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
                 .orElseThrow(() -> new InvalidEmailException("Email does not exist"));
 
+        boolean hasRole = user.getRoles().stream()
+                .anyMatch(role -> role.getAuthority().equals(expectedRole));
+
+        if (!hasRole) {
+            throw new UnauthorizedRoleException("User does not have permission for this login");
+        }
+
         if (!user.isActive()) {
             throw new AccountNotActivatedException("Account is not activated");
         }
@@ -62,7 +69,7 @@ public class AuthService {
             int attempts = user.getInvalidAttemptCount() + 1;
             user.setInvalidAttemptCount(attempts);
 
-            if (attempts >= 2) {
+            if (attempts >= 3) {
                 user.setLocked(true);
                 user.setInvalidAttemptCount(0);
             }
@@ -70,13 +77,6 @@ public class AuthService {
             userRepository.save(user);
 
             throw new InvalidPasswordException("Invalid_password" + "    " + "Invalid attempt counts :" + "  " + attempts);
-        }
-
-        boolean hasRole = user.getRoles().stream()
-                .anyMatch(role -> role.getAuthority().equals(expectedRole));
-
-        if (!hasRole) {
-            throw new UnauthorizedRoleException("User does not have permission for this login");
         }
 
         user.setInvalidAttemptCount(0);
@@ -191,7 +191,12 @@ public class AuthService {
 
         user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
 
+        user.setInvalidAttemptCount(0);
+        user.setLocked(false);
+
         userRepository.save(user);
+        
+        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
 
         userTokenRepository.delete(userToken);
 

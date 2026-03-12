@@ -53,6 +53,8 @@ public class CustomerService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setActive(false);
         user.setLocked(false);
+        user.setDeleted(false);
+        user.setExpired(false);
         user.setRoles(Set.of(customerRole));
 
         userRepository.save(user);
@@ -68,7 +70,6 @@ public class CustomerService {
                 TokenType.ACTIVATION
         );
 
-        // 5️⃣ Generate activation token
         String tokenValue = UUID.randomUUID().toString();
 
         UserToken token = new UserToken();
@@ -80,7 +81,6 @@ public class CustomerService {
 
         tokenRepository.save(token);
 
-        // 6️⃣ Trigger async email (we add later)
         emailService.sendActivationEmail(user.getEmail(), tokenValue);
     }
 

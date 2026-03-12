@@ -25,21 +25,24 @@ public class SellerService {
 
     public SellerRegisterResponseDto registerSeller(SellerRegisterRequestDto request) {
 
-        if(!request.getPassword().equals(request.getConfirmPassword())){
+        if(!request.getPassword().equals(request.getConfirmPassword())) {
             throw new PasswordMismatchException();
         }
 
-        if(userRepository.findByEmail(request.getEmail()).isPresent()){
+        if(userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new EmailAlreadyExistsException(request.getEmail());
         }
 
-        if(sellerRepository.findByGst(request.getGst()).isPresent()){
+        if (sellerRepository.findByGst(request.getGst()).isPresent()) {
             throw new GstAlreadyExistsException(request.getGst());
         }
 
-        if(sellerRepository.findByCompanyNameIgnoreCase(request.getCompanyName()).isPresent()){
+        if (sellerRepository.findByCompanyNameIgnoreCase(request.getCompanyName()).isPresent()) {
             throw new CompanyNameAlreadyExistsException(request.getCompanyName());
         }
+
+        Role role = roleRepository.findByAuthority("ROLE_SELLER")
+                .orElseThrow(() -> new RoleNotFoundException("ROLE_SELLER"));
 
         User user = new User();
 
@@ -55,15 +58,11 @@ public class SellerService {
         user.setExpired(false);
         user.setLocked(false);
 
-        userRepository.save(user);
-
-        Role role = roleRepository.findByAuthority("ROLE_SELLER")
-                .orElseThrow(() -> new RoleNotFoundException("ROLE_SELLER"));
-
         user.getRoles().add(role);
 
-        Seller seller = new Seller();
+        userRepository.save(user);
 
+        Seller seller = new Seller();
         seller.setUser(user);
         seller.setGst(request.getGst());
         seller.setCompanyName(request.getCompanyName());
