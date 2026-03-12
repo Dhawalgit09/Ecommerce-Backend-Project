@@ -189,4 +189,29 @@ public class EmailService {
         }
     }
 
+    @Async
+    public void sendSellerDeactivationEmail(String email) {
+
+        try {
+
+            SimpleMailMessage message = new SimpleMailMessage();
+
+            message.setTo(email);
+            message.setSubject("Seller Account Deactivated");
+
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your seller account has been deactivated by the administrator.\n\n" +
+                            "If you believe this was done by mistake, please contact support.\n\n" +
+                            "Regards,\n" +
+                            "Ecommerce Team"
+            );
+
+            mailSender.send(message);
+
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send seller deactivation email");
+        }
+    }
+
 }

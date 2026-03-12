@@ -5,10 +5,7 @@ import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Customer;
 import com.example.Ecommerce_DemoProject.entity.Seller;
 import com.example.Ecommerce_DemoProject.entity.User;
-import com.example.Ecommerce_DemoProject.exception.CustomerAlreadyActiveException;
-import com.example.Ecommerce_DemoProject.exception.CustomerNotFoundException;
-import com.example.Ecommerce_DemoProject.exception.SellerAlreadyActiveException;
-import com.example.Ecommerce_DemoProject.exception.SellerNotFoundException;
+import com.example.Ecommerce_DemoProject.exception.*;
 import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.SellerRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
@@ -152,7 +149,7 @@ public class AdminService {
         }
 
         if (user.isDeleted()) {
-            throw new IllegalStateException("Customer account already deleted");
+            throw new CustomerAlreadyDeletedException("Customer account already deleted");
         }
 
         user.setActive(false);
@@ -183,6 +180,30 @@ public class AdminService {
         userRepository.save(user);
 
         emailService.sendSellerActivationEmail(user.getEmail());
+    }
+
+    @Transactional
+    public void deactivateSeller(UUID sellerId) {
+
+        Seller seller = sellerRepository.findById(sellerId)
+                .orElseThrow(() ->
+                        new SellerNotFoundException("Seller not found"));
+
+        User user = seller.getUser();
+
+        if (!user.isActive()) {
+            return;
+        }
+
+        if (user.isDeleted()) {
+            throw new SellerAlreadyDeletedException("Seller account already deleted");
+        }
+
+        user.setActive(false);
+
+        userRepository.save(user);
+
+        emailService.sendSellerDeactivationEmail(user.getEmail());
     }
 }
 

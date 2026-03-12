@@ -66,6 +66,7 @@ public class AdminController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("customers/{customerId}/deactivate")
     public ResponseEntity<ApiResponseDto> deactivateCustomer(
             @PathVariable UUID customerId) {
@@ -96,5 +97,21 @@ public class AdminController {
         );
 
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/sellers/{sellerId}/deactivate")
+    public ResponseEntity<ApiResponseDto> deactivateSeller(
+            @PathVariable UUID sellerId) {
+
+        adminService.deactivateSeller(sellerId);
+
+        ApiResponseDto response = new ApiResponseDto(
+                "Seller account deactivated successfully",
+                HttpStatus.OK.value(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
