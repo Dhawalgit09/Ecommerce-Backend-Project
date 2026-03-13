@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.security;
 
+import com.example.Ecommerce_DemoProject.exception.InvalidTokenException;
 import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -33,6 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = null;
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
+//            System.out.println("entering haha ");
 
             token = authHeader.substring(7);
             System.out.println("Token received: " + token);
@@ -76,6 +78,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.getContext()
                     .setAuthentication(authToken);
+        }
+
+        if (authHeader != null && !authHeader.startsWith("Bearer ")) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("""
+                        {
+                          "status": 401,
+                          "message": "Invalid Authorization header. Bearer token required"
+                        }
+                    """);
+            return;
         }
 
         filterChain.doFilter(request, response);

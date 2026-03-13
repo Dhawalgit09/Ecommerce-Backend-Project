@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.SellerService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -59,6 +60,20 @@ public class SellerController {
                         200,
                         LocalDateTime.now()
                 )
+        );
+    }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @PutMapping("/update-password")
+    public ResponseEntity<ApiResponseDto> updatePassword(
+            @Valid @RequestBody UpdatePasswordDto dto,
+            Authentication authentication, HttpServletRequest request
+    ) {
+        String token = request.getHeader("Authorization").substring(7);
+        sellerService.updatePassword(authentication.getName(), dto,token);
+
+        return ResponseEntity.ok(
+                new ApiResponseDto("Password updated successfully",200,LocalDateTime.now())
         );
     }
 

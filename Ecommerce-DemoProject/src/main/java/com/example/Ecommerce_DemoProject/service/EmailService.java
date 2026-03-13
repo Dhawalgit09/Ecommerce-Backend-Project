@@ -214,4 +214,22 @@ public class EmailService {
         }
     }
 
+    @Async
+    public void sendPasswordUpdateEmail(String email) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(email);
+        message.setSubject("Password Updated Successfully");
+
+        message.setText(
+                "Hello,\n\n" +
+                        "Your password has been successfully updated.\n\n" +
+                        "If you did not perform this action please contact support.\n\n" +
+                        "Regards,\nTeam"
+        );
+
+        mailSender.send(message);
+    }
+
 }

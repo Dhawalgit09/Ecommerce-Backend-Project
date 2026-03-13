@@ -1,24 +1,16 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.SellerProfileResponseDto;
-import com.example.Ecommerce_DemoProject.dto.SellerRegisterRequestDto;
-import com.example.Ecommerce_DemoProject.dto.SellerRegisterResponseDto;
-import com.example.Ecommerce_DemoProject.dto.UpdateSellerProfileRequestDto;
-import com.example.Ecommerce_DemoProject.entity.Address;
-import com.example.Ecommerce_DemoProject.entity.Role;
-import com.example.Ecommerce_DemoProject.entity.Seller;
-import com.example.Ecommerce_DemoProject.entity.User;
+import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.entity.*;
+import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
-import com.example.Ecommerce_DemoProject.repository.AddressRepository;
-import com.example.Ecommerce_DemoProject.repository.RoleRepository;
-import com.example.Ecommerce_DemoProject.repository.SellerRepository;
-import com.example.Ecommerce_DemoProject.repository.UserRepository;
+import com.example.Ecommerce_DemoProject.repository.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +25,8 @@ public class SellerService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final AddressRepository addressRepository;
+    private final BlacklistedTokenRepository blacklistedTokenRepository;
+    private final UserTokenRepository userTokenRepository;
 
     @Transactional
     public SellerRegisterResponseDto registerSeller(SellerRegisterRequestDto request) {
@@ -162,6 +156,10 @@ public class SellerService {
             throw new UserAlreadyDeletedException("User account is deleted");
         }
 
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("Seller account is not activated");
+        }
+
         Seller seller = sellerRepository.findByUser(user)
                 .orElseThrow(() -> new SellerNotFoundException("Seller not found"));
 
@@ -212,6 +210,48 @@ public class SellerService {
         sellerRepository.save(seller);
 
         return updatedFields;
+    }
+
+    @Transactional
+    public void updatePassword(String email, UpdatePasswordDto dto, String accessToken) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (user.isDeleted()) {
+            throw new UserAlreadyDeletedException("User account is deleted");
+        }
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("User account is inactive");
+        }
+
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+            throw new InvalidPasswordException("Current password is incorrect");
+        }
+
+        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+            throw new PasswordMismatchException();
+        }
+
+        if (passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            throw new InvalidPasswordException("New password cannot be same as old password");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setPasswordUpdateDate(LocalDateTime.now());
+
+        userRepository.save(user);
+
+        BlacklistedToken blacklistedToken = new BlacklistedToken();
+        blacklistedToken.setToken(accessToken);
+        blacklistedToken.setBlacklistedAt(LocalDateTime.now());
+
+        blacklistedTokenRepository.save(blacklistedToken);
+
+        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
+
+        emailService.sendPasswordUpdateEmail(user.getEmail());
     }
 }
 
