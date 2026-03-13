@@ -237,4 +237,19 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, status);
     }
+
+    @ExceptionHandler(AddressNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleAddressNotFound(AddressNotFoundException ex) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, status);
+    }
 }

@@ -6,6 +6,7 @@ import com.example.Ecommerce_DemoProject.entity.Customer;
 import com.example.Ecommerce_DemoProject.entity.Seller;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.repository.AddressRepository;
 import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.SellerRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
@@ -27,6 +28,7 @@ public class AdminService {
     private final SellerRepository sellerRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final AddressRepository addressRepository;
 
     private AdminCustomerResponseDto convertCustomerToDto(Customer customer) {
 
@@ -65,7 +67,19 @@ public class AdminService {
 
         dto.setCompanyName(seller.getCompanyName());
 
-        dto.setCompanyAddress(seller.getCompanyAddress());
+        addressRepository.findFirstByUser(seller.getUser())
+                .ifPresent(address -> {
+
+                    String fullAddress =
+                            address.getAddressLine() + ", " +
+                                    address.getCity() + ", " +
+                                    address.getState() + ", " +
+                                    address.getCountry() + " - " +
+                                    address.getZipCode();
+
+                    dto.setCompanyAddress(fullAddress);
+
+                });
 
         dto.setCompanyContact(seller.getCompanyContact());
 

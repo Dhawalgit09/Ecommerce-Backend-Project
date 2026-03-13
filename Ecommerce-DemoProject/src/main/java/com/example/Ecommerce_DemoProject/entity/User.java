@@ -44,6 +44,8 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private boolean isLocked = false;
 
+    private String image;
+
     private Integer invalidAttemptCount = 0;
     private LocalDateTime passwordUpdateDate;
 

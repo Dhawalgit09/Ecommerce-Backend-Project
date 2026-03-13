@@ -24,9 +24,12 @@ public class Seller extends BaseEntity{
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Column(unique = true)
     private String gst;
+
+    @Column(unique = true)
     private String companyName;
     private String companyContact;
-    private String companyAddress;
+
 
 }

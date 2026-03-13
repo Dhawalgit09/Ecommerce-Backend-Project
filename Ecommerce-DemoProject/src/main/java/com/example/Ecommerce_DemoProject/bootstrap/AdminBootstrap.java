@@ -7,11 +7,13 @@ import com.example.Ecommerce_DemoProject.repository.RoleRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@Order(2)
 public class AdminBootstrap implements CommandLineRunner {
 
     private final UserRepository userRepository;
@@ -33,6 +35,9 @@ public class AdminBootstrap implements CommandLineRunner {
         User admin = new User();
         admin.setEmail(adminEmail);
         admin.setPassword(passwordEncoder.encode("Admin@123"));
+        admin.setFirstName("Super");
+        admin.setLastName("Admin");
+        admin.setPhoneNumber("8090056035");
         admin.setActive(true);
         admin.setDeleted(false);
         admin.setLocked(false);

@@ -32,7 +32,21 @@ public class SellerRegisterRequestDto {
     private String companyName;
 
     @NotBlank
-    private String companyAddress;
+    private String city;
+
+    @NotBlank
+    private String state;
+
+    @NotBlank
+    private String country;
+
+    @NotBlank
+    private String addressLine;
+
+    @NotBlank
+    private String zipCode;
+
+    private String label;
 
     @NotBlank
     @Pattern(regexp = "^[6-9]\\d{9}$", message = "Invalid phone number")
