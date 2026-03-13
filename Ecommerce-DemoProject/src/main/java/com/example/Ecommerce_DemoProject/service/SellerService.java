@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.service;
 import com.example.Ecommerce_DemoProject.dto.SellerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.SellerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.SellerRegisterResponseDto;
+import com.example.Ecommerce_DemoProject.dto.UpdateSellerProfileRequestDto;
 import com.example.Ecommerce_DemoProject.entity.Address;
 import com.example.Ecommerce_DemoProject.entity.Role;
 import com.example.Ecommerce_DemoProject.entity.Seller;
@@ -18,6 +19,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -147,6 +150,68 @@ public class SellerService {
         }
 
         return dto;
+    }
+
+    @Transactional
+    public List<String> updateSellerProfile(String email, UpdateSellerProfileRequestDto dto) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (user.isDeleted()) {
+            throw new UserAlreadyDeletedException("User account is deleted");
+        }
+
+        Seller seller = sellerRepository.findByUser(user)
+                .orElseThrow(() -> new SellerNotFoundException("Seller not found"));
+
+        if (dto.getFirstName() == null &&
+                dto.getLastName() == null &&
+                dto.getCompanyName() == null &&
+                dto.getCompanyContact() == null &&
+                dto.getImage() == null) {
+
+            throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
+        }
+
+        List<String> updatedFields = new ArrayList<>();
+
+        if (dto.getFirstName() != null) {
+            user.setFirstName(dto.getFirstName());
+            updatedFields.add("firstName");
+        }
+
+        if (dto.getLastName() != null) {
+            user.setLastName(dto.getLastName());
+            updatedFields.add("lastName");
+        }
+
+        if (dto.getImage() != null) {
+            user.setImage(dto.getImage());
+            updatedFields.add("image");
+        }
+
+        if (dto.getCompanyName() != null) {
+            seller.setCompanyName(dto.getCompanyName());
+            updatedFields.add("companyName");
+        }
+
+        if (dto.getCompanyContact() != null) {
+
+            if (!dto.getCompanyContact().equals(seller.getCompanyContact()) &&
+                    sellerRepository.existsByCompanyContact(dto.getCompanyContact())) {
+
+                throw new CompanyContactAlreadyExistsException("Company contact already exists");
+            }
+
+            seller.setCompanyContact(dto.getCompanyContact());
+            updatedFields.add("companyContact");
+        }
+
+        userRepository.save(user);
+        sellerRepository.save(seller);
+
+        return updatedFields;
     }
 }
 

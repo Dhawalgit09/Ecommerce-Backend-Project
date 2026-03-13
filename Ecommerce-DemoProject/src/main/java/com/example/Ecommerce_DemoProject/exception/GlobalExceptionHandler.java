@@ -252,4 +252,37 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, status);
     }
+
+    @ExceptionHandler(CompanyContactAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDto> handleCompanyContactAlreadyExistsException(
+            CompanyContactAlreadyExistsException ex) {
+
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        ErrorResponseDto errorResponse = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(UserAlreadyDeletedException.class)
+    public ResponseEntity<ErrorResponseDto> handleUserAlreadyDeletedException(
+            UserAlreadyDeletedException ex
+    ) {
+
+        HttpStatus status = HttpStatus.GONE;
+
+        ErrorResponseDto response = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.GONE);
+    }
 }

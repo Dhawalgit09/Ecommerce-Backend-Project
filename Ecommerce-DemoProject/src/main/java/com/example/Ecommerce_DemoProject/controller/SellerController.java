@@ -1,9 +1,6 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
-import com.example.Ecommerce_DemoProject.dto.SellerProfileResponseDto;
-import com.example.Ecommerce_DemoProject.dto.SellerRegisterRequestDto;
-import com.example.Ecommerce_DemoProject.dto.SellerRegisterResponseDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.SellerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/seller")
@@ -41,6 +39,27 @@ public class SellerController {
                 sellerService.getSellerProfile(authentication.getName());
 
         return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @PatchMapping("/update-profile")
+    public ResponseEntity<ApiDataResponseDto> updateProfile(
+            @Valid @RequestBody UpdateSellerProfileRequestDto requestDto,
+            Authentication authentication
+    ) {
+
+        String email = authentication.getName();
+
+        List<String> updatedFields = sellerService.updateSellerProfile(email, requestDto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Profile updated successfully",
+                        updatedFields,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
     }
 
 }

@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.repository;
 
 import com.example.Ecommerce_DemoProject.entity.Seller;
+import com.example.Ecommerce_DemoProject.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,4 +17,7 @@ public interface SellerRepository extends JpaRepository<Seller, UUID> {
 
     Page<Seller> findByUserEmailContainingIgnoreCase(String email, Pageable pageable);
 
+    boolean existsByCompanyContact(String companyContact);
+
+    Optional<Seller> findByUser(User user);
 }
