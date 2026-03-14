@@ -124,4 +124,17 @@ public class CustomerController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @PostMapping("/add-address")
+    public ResponseEntity<ApiResponseDto> addAddress(
+            @Valid @RequestBody AddressUpdateRequestDto dto,
+            Authentication authentication
+    ) {
+
+        customerService.addAddress(dto, authentication.getName());
+
+        return ResponseEntity.ok(
+                new ApiResponseDto("Address added successfully",200,LocalDateTime.now()));
+    }
 }

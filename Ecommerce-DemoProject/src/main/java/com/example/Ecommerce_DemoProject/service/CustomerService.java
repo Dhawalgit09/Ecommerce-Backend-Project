@@ -337,4 +337,25 @@ public class CustomerService {
 
         emailService.sendPasswordUpdateEmail(user.getEmail());
     }
+
+    @Transactional
+    public void addAddress(AddressUpdateRequestDto dto, String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        Address address = new Address();
+
+        address.setAddressLine(dto.getAddressLine().trim());
+        address.setCity(dto.getCity().trim());
+        address.setState(dto.getState().trim());
+        address.setCountry(dto.getCountry().trim());
+        address.setZipCode(dto.getZipCode());
+        address.setLabel(dto.getLabel().trim());
+
+        address.setUser(user);
+
+        addressRepository.save(address);
+    }
 }
