@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/seller")
@@ -74,6 +75,20 @@ public class SellerController {
 
         return ResponseEntity.ok(
                 new ApiResponseDto("Password updated successfully",200,LocalDateTime.now())
+        );
+    }
+
+    @PutMapping("/address/{addressId}")
+    @PreAuthorize("hasRole('SELLER')")
+    public ResponseEntity<ApiResponseDto> updateAddress(
+            @PathVariable UUID addressId,
+            @Valid @RequestBody AddressUpdateRequestDto dto,
+            Authentication authentication) {
+
+        sellerService.updateAddress(addressId, dto, authentication);
+        System.out.println("Entered Controller");
+        return ResponseEntity.ok(
+                new ApiResponseDto("Address updated successfully",200,LocalDateTime.now())
         );
     }
 

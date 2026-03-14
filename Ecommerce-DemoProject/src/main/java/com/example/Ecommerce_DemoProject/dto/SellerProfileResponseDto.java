@@ -23,6 +23,7 @@ public class SellerProfileResponseDto {
     private String gst;
     private String image;
 
+    private UUID addressId;
     private String city;
     private String state;
     private String country;

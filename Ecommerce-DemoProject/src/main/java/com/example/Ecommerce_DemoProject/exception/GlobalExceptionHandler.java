@@ -285,4 +285,20 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.GONE);
     }
+
+    @ExceptionHandler(UnauthorizedActionException.class)
+    public ResponseEntity<ErrorResponseDto> handleunauthorizedAccess(
+            UnauthorizedActionException ex
+    ) {
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                ex.getMessage(),
+                HttpStatus.FORBIDDEN.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+
 }

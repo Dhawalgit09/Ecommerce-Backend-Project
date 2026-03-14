@@ -6,6 +6,7 @@ import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
 import com.example.Ecommerce_DemoProject.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -135,7 +137,7 @@ public class SellerService {
         if (addressOptional.isPresent()) {
 
             Address address = addressOptional.get();
-
+            dto.setAddressId(address.getId());
             dto.setCity(address.getCity());
             dto.setState(address.getState());
             dto.setCountry(address.getCountry());
@@ -218,10 +220,6 @@ public class SellerService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        if (user.isDeleted()) {
-            throw new UserAlreadyDeletedException("User account is deleted");
-        }
-
         if (!user.isActive()) {
             throw new AccountNotActivatedException("User account is inactive");
         }
@@ -252,6 +250,40 @@ public class SellerService {
         userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
 
         emailService.sendPasswordUpdateEmail(user.getEmail());
+    }
+
+    @Transactional
+    public void updateAddress(UUID addressId,
+                              AddressUpdateRequestDto dto,
+                              Authentication authentication) {
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("Seller account is not active");
+        }
+
+        Seller seller = sellerRepository.findByUser(user)
+                .orElseThrow(() -> new SellerNotFoundException("Seller not found"));
+
+        Address address = addressRepository.findById(addressId)
+                .orElseThrow(() -> new AddressNotFoundException("Address not found"));
+
+        if (!address.getUser().getId().equals(user.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to update this address");
+        }
+
+        address.setAddressLine(dto.getAddressLine());
+        address.setCity(dto.getCity());
+        address.setState(dto.getState());
+        address.setCountry(dto.getCountry());
+        address.setZipCode(dto.getZipCode());
+        address.setLabel(dto.getLabel());
+
+        addressRepository.save(address);
     }
 }
 
