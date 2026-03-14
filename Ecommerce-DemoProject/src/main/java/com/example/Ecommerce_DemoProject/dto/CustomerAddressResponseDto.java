@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.dto;
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.util.UUID;
@@ -18,4 +19,6 @@ public class CustomerAddressResponseDto {
     private String addressLine;
 
     private String zipCode;
+
+    private String label;
 }

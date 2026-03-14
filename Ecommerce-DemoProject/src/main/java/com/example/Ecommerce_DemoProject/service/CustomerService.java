@@ -8,6 +8,7 @@ import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
 import com.example.Ecommerce_DemoProject.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -190,6 +191,7 @@ public class CustomerService {
                     addressDto.setCountry(address.getCountry());
                     addressDto.setAddressLine(address.getAddressLine());
                     addressDto.setZipCode(address.getZipCode());
+                    addressDto.setLabel(address.getLabel());
 
                     return addressDto;
 
@@ -198,5 +200,42 @@ public class CustomerService {
         dto.setAddresses(addressDtos);
 
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomerAddressResponseDto> viewMyAddresses(Authentication authentication) {
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("Customer account is not active");
+        }
+
+        Customer customer = customerRepository.findById(user.getId())
+                .orElseThrow(() -> new CustomerNotFoundException("Customer not found"));
+
+        List<Address> addresses = addressRepository.findByUser(user);
+
+        List<CustomerAddressResponseDto> addressDtos = addresses.stream()
+                .map(address -> {
+
+                    CustomerAddressResponseDto addressDto = new CustomerAddressResponseDto();
+
+                    addressDto.setAddressId(address.getId());
+                    addressDto.setCity(address.getCity());
+                    addressDto.setState(address.getState());
+                    addressDto.setCountry(address.getCountry());
+                    addressDto.setAddressLine(address.getAddressLine());
+                    addressDto.setZipCode(address.getZipCode());
+                    addressDto.setLabel(address.getLabel());
+
+                    return addressDto;
+
+                }).toList();
+
+        return addressDtos;
     }
 }

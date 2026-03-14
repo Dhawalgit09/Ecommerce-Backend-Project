@@ -1,9 +1,6 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CustomerProfileResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
-import com.example.Ecommerce_DemoProject.dto.ResendActivationRequestDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/customer")
@@ -70,5 +68,16 @@ public class CustomerController {
                 customerService.getCustomerProfile(authentication.getName());
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/addresses")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<List<CustomerAddressResponseDto>> viewMyAddresses(
+            Authentication authentication) {
+
+        List<CustomerAddressResponseDto> addresses =
+                customerService.viewMyAddresses(authentication);
+
+        return ResponseEntity.ok(addresses);
     }
 }
