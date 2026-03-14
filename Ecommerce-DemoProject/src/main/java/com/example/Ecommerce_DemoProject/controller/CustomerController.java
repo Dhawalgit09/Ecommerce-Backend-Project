@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/customer")
@@ -136,5 +137,18 @@ public class CustomerController {
 
         return ResponseEntity.ok(
                 new ApiResponseDto("Address added successfully",200,LocalDateTime.now()));
+    }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @DeleteMapping("/delete-address/{addressId}")
+    public ResponseEntity<ApiResponseDto> deleteAddress(
+            @PathVariable UUID addressId,
+            Authentication authentication
+    ) {
+
+        customerService.deleteAddress(addressId, authentication);
+
+        return ResponseEntity.ok(
+                new ApiResponseDto("Address deleted successfully",200,LocalDateTime.now()));
     }
 }

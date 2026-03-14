@@ -358,4 +358,22 @@ public class CustomerService {
 
         addressRepository.save(address);
     }
+
+    @Transactional
+    public void deleteAddress(UUID addressId, Authentication authentication) {
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        Address address = addressRepository.findById(addressId)
+                .orElseThrow(() -> new AddressNotFoundException("Address not found"));
+
+        if (!address.getUser().getId().equals(user.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to delete this address");
+        }
+
+        addressRepository.delete(address);
+    }
 }
