@@ -376,4 +376,33 @@ public class CustomerService {
 
         addressRepository.delete(address);
     }
+
+    @Transactional
+    public void updateAddress(UUID addressId,
+                              AddressUpdateRequestDto dto,
+                              Authentication authentication) {
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        Address address = addressRepository.findById(addressId)
+                .orElseThrow(() ->
+                        new AddressNotFoundException("Address not found"));
+
+        if (!address.getUser().getId().equals(user.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to update this address");
+        }
+
+        address.setAddressLine(dto.getAddressLine().trim());
+        address.setCity(dto.getCity().trim());
+        address.setState(dto.getState().trim());
+        address.setCountry(dto.getCountry().trim());
+        address.setZipCode(dto.getZipCode());
+        address.setLabel(dto.getLabel());
+
+        addressRepository.save(address);
+    }
 }

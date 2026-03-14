@@ -151,4 +151,18 @@ public class CustomerController {
         return ResponseEntity.ok(
                 new ApiResponseDto("Address deleted successfully",200,LocalDateTime.now()));
     }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @PutMapping("/update-address/{addressId}")
+    public ResponseEntity<ApiResponseDto> updateAddress(
+            @PathVariable UUID addressId,
+            @Valid @RequestBody AddressUpdateRequestDto dto,
+            Authentication authentication
+    ) {
+
+        customerService.updateAddress(addressId, dto, authentication);
+
+        return ResponseEntity.ok(
+                new ApiResponseDto("Address updated successfully",200,LocalDateTime.now()));
+    }
 }
