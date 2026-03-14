@@ -1,9 +1,6 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.CustomerAddressResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CustomerProfileResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
-import com.example.Ecommerce_DemoProject.dto.UpdateCustomerProfileRequestDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.entity.*;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
@@ -32,6 +29,8 @@ public class CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final AddressRepository addressRepository;
+    private final UserTokenRepository userTokenRepository;
+    private final BlacklistedTokenRepository blacklistedTokenRepository;
 
     public void registerCustomer(CustomerRegisterRequestDto request) {
 
@@ -299,5 +298,43 @@ public class CustomerService {
         customerRepository.save(customer);
 
         return updatedFields;
+    }
+
+    @Transactional
+    public void updatePassword(String email, UpdatePasswordDto dto, String accessToken) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("User account is inactive");
+        }
+
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+            throw new InvalidPasswordException("Current password is incorrect");
+        }
+
+        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+            throw new PasswordMismatchException();
+        }
+
+        if (passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            throw new InvalidPasswordException("New password cannot be same as old password");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setPasswordUpdateDate(LocalDateTime.now());
+
+        userRepository.save(user);
+
+        BlacklistedToken blacklistedToken = new BlacklistedToken();
+        blacklistedToken.setToken(accessToken);
+        blacklistedToken.setBlacklistedAt(LocalDateTime.now());
+
+        blacklistedTokenRepository.save(blacklistedToken);
+
+        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
+
+        emailService.sendPasswordUpdateEmail(user.getEmail());
     }
 }
