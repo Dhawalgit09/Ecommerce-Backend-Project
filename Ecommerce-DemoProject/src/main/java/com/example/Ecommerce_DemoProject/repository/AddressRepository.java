@@ -12,4 +12,5 @@ public interface AddressRepository extends JpaRepository<Address, UUID> {
 
     Optional<Address> findFirstByUser(User user);
 
+    List<Address> findByUser(User user);
 }

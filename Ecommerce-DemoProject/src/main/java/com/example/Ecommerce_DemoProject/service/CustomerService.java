@@ -1,22 +1,19 @@
 package com.example.Ecommerce_DemoProject.service;
 
+import com.example.Ecommerce_DemoProject.dto.CustomerAddressResponseDto;
+import com.example.Ecommerce_DemoProject.dto.CustomerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
-import com.example.Ecommerce_DemoProject.entity.Customer;
-import com.example.Ecommerce_DemoProject.entity.Role;
-import com.example.Ecommerce_DemoProject.entity.User;
-import com.example.Ecommerce_DemoProject.entity.UserToken;
+import com.example.Ecommerce_DemoProject.entity.*;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
-import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
-import com.example.Ecommerce_DemoProject.repository.RoleRepository;
-import com.example.Ecommerce_DemoProject.repository.UserRepository;
-import com.example.Ecommerce_DemoProject.repository.UserTokenRepository;
+import com.example.Ecommerce_DemoProject.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -31,6 +28,7 @@ public class CustomerService {
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final AddressRepository addressRepository;
 
     public void registerCustomer(CustomerRegisterRequestDto request) {
 
@@ -147,5 +145,58 @@ public class CustomerService {
         UserToken newToken = generateNewToken(user);
 
         emailService.sendActivationEmail(user.getEmail(), newToken.getToken());
+    }
+
+
+    public CustomerProfileResponseDto getCustomerProfile(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        boolean hasRole = user.getRoles().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_CUSTOMER"));
+
+        if (!hasRole) {
+            throw new UnauthorizedRoleException("User does not have permission for this login");
+        }
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("Customer account is not activated");
+        }
+
+        Customer customer = customerRepository.findById(user.getId())
+                .orElseThrow(() -> new CustomerNotFoundException("Customer not found"));
+
+        CustomerProfileResponseDto dto = new CustomerProfileResponseDto();
+
+        dto.setId(user.getId());
+        dto.setFirstName(user.getFirstName());
+        dto.setLastName(user.getLastName());
+        dto.setIsActive(user.isActive());
+        dto.setContact(user.getPhoneNumber());
+        dto.setImage(user.getImage());
+
+        List<Address> addresses = addressRepository.findByUser(user);
+
+        List<CustomerAddressResponseDto> addressDtos = addresses.stream()
+                .map(address -> {
+
+                    CustomerAddressResponseDto addressDto = new CustomerAddressResponseDto();
+
+                    addressDto.setAddressId(address.getId());
+                    addressDto.setCity(address.getCity());
+                    addressDto.setState(address.getState());
+                    addressDto.setCountry(address.getCountry());
+                    addressDto.setAddressLine(address.getAddressLine());
+                    addressDto.setZipCode(address.getZipCode());
+
+                    return addressDto;
+
+                }).toList();
+
+        dto.setAddresses(addressDtos);
+
+        return dto;
     }
 }

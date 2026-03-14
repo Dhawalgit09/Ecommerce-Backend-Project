@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.CustomerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.ResendActivationRequestDto;
 import com.example.Ecommerce_DemoProject.service.CustomerService;
@@ -8,6 +9,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -55,5 +58,17 @@ public class CustomerController {
         );
 
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/profile")
+    public ResponseEntity<CustomerProfileResponseDto> viewCustomerProfile(
+            Authentication authentication
+    ) {
+
+        CustomerProfileResponseDto response =
+                customerService.getCustomerProfile(authentication.getName());
+
+        return ResponseEntity.ok(response);
     }
 }
