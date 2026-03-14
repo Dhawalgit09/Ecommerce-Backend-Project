@@ -11,4 +11,6 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
 
     Page<Customer> findByUserEmailContainingIgnoreCase(String email, Pageable pageable);
 
+    boolean existsByContact(String contact);
+
 }

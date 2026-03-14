@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.service;
 import com.example.Ecommerce_DemoProject.dto.CustomerAddressResponseDto;
 import com.example.Ecommerce_DemoProject.dto.CustomerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.CustomerRegisterRequestDto;
+import com.example.Ecommerce_DemoProject.dto.UpdateCustomerProfileRequestDto;
 import com.example.Ecommerce_DemoProject.entity.*;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -237,5 +239,65 @@ public class CustomerService {
                 }).toList();
 
         return addressDtos;
+    }
+
+    @Transactional
+    public List<String> updateCustomerProfile(String email, UpdateCustomerProfileRequestDto dto) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (user.isDeleted()) {
+            throw new UserAlreadyDeletedException("User account is deleted");
+        }
+
+        if (!user.isActive()) {
+            throw new AccountNotActivatedException("Customer account is not activated");
+        }
+
+        Customer customer = customerRepository.findById(user.getId())
+                .orElseThrow(() -> new CustomerNotFoundException("Customer not found"));
+
+        if (dto.getFirstName() == null &&
+                dto.getLastName() == null &&
+                dto.getImage() == null &&
+                dto.getContact() == null) {
+
+            throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
+        }
+
+        List<String> updatedFields = new ArrayList<>();
+
+        if (dto.getFirstName() != null) {
+            user.setFirstName(dto.getFirstName());
+            updatedFields.add("firstName");
+        }
+
+        if (dto.getLastName() != null) {
+            user.setLastName(dto.getLastName());
+            updatedFields.add("lastName");
+        }
+
+        if (dto.getImage() != null) {
+            user.setImage(dto.getImage());
+            updatedFields.add("image");
+        }
+
+        if (dto.getContact() != null) {
+
+            if (!dto.getContact().equals(customer.getContact())
+                    && customerRepository.existsByContact(dto.getContact())) {
+
+                throw new ContactAlreadyExistsException("Contact already exists");
+            }
+
+            customer.setContact(dto.getContact());
+            updatedFields.add("contact");
+        }
+
+        userRepository.save(user);
+        customerRepository.save(customer);
+
+        return updatedFields;
     }
 }

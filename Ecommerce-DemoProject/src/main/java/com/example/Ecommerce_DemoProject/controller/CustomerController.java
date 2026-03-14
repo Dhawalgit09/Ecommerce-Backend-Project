@@ -80,4 +80,26 @@ public class CustomerController {
 
         return ResponseEntity.ok(addresses);
     }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @PatchMapping("/update-profile")
+    public ResponseEntity<ApiDataResponseDto> updateCustomerProfile(
+            @Valid @RequestBody UpdateCustomerProfileRequestDto requestDto,
+            Authentication authentication
+    ) {
+
+        String email = authentication.getName();
+
+        List<String> updatedFields =
+                customerService.updateCustomerProfile(email, requestDto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Profile updated successfully",
+                        updatedFields,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }

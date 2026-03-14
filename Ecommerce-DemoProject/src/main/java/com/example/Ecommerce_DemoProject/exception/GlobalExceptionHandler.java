@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.exception;
 import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.ErrorResponseDto;
 import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -29,19 +30,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponseDto> handleGenericException(
-            Exception ex
-    ) {
-        ErrorResponseDto error = new ErrorResponseDto(
-                "Something went wrong",
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                null,
-                LocalDateTime.now()
-        );
-
-        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponseDto> handleValidationException(
@@ -301,4 +289,48 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
     }
 
+
+    @ExceptionHandler(ContactAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDto> handleContactAlreadyExistsException(
+            CompanyContactAlreadyExistsException ex) {
+
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        ErrorResponseDto errorResponse = new ErrorResponseDto(
+                ex.getMessage(),
+                status.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponseDto> handleGenericException(
+            Exception ex
+    ) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                "Something went wrong",
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponseDto> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException ex) {
+
+        ErrorResponseDto response = new ErrorResponseDto(
+                "Request body is missing or invalid JSON",
+                400,
+                null,
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
 }
