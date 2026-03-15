@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
@@ -25,4 +26,7 @@ public abstract class BaseEntity {
 
     private UUID createdBy;
     private UUID updatedBy;
+
+    @Column(name = "is_deleted")
+    private Boolean isDeleted = false;
 }
