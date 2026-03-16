@@ -1,6 +1,8 @@
 package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.ApiDataResponseDto;
+import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.CreateCategoryDto;
 import com.example.Ecommerce_DemoProject.dto.MetadataFieldCreateRequestDto;
 import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
 import jakarta.validation.Valid;
@@ -8,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/category")
@@ -41,5 +46,17 @@ public class CategoryController {
                 adminCategoryService.getAllMetadataFields(max, offset, sort, order, query);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admin/add-category")
+    public ResponseEntity<ApiDataResponseDto> addCategory(
+            @Valid @RequestBody CreateCategoryDto dto) {
+
+        UUID categoryId = adminCategoryService.addCategory(dto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto("Category created successfully", categoryId,200, LocalDateTime.now())
+        );
     }
 }

@@ -1,13 +1,13 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.ApiDataResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CategoryMetadataFieldResponseDto;
-import com.example.Ecommerce_DemoProject.dto.MetadataFieldCreateRequestDto;
+import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.CategoryMetadataField;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
 import com.example.Ecommerce_DemoProject.exception.MetadataFieldAlreadyExistsException;
 import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldRepository;
+import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
+import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,6 +27,8 @@ import java.util.stream.Collectors;
 public class AdminCategoryService {
 
     private final CategoryMetadataFieldRepository metadataFieldRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
     @Transactional
     public ApiDataResponseDto addMetadataField(MetadataFieldCreateRequestDto dto) {
@@ -103,5 +106,48 @@ public class AdminCategoryService {
                 200,
                 LocalDateTime.now()
         );
+    }
+
+    public UUID addCategory(CreateCategoryDto dto) {
+
+        String name = dto.getName().trim().toLowerCase();
+        Category parentCategory = null;
+
+        if (dto.getParentCategoryId() != null) {
+
+            parentCategory = categoryRepository.findById(dto.getParentCategoryId())
+                    .orElseThrow(() -> new InvalidRequestException("Parent category not found"));
+
+            if (parentCategory.getName().equalsIgnoreCase(name)) {
+                throw new RuntimeException("Category name cannot be same as its parent category");
+            }
+
+            if (productRepository.existsByCategory_Id(parentCategory.getId())) {
+                throw new InvalidRequestException("Parent category already has products");
+            }
+        }
+
+        if (parentCategory == null) {
+
+            categoryRepository.findByNameAndParentCategoryIsNull(name)
+                    .ifPresent(c -> {
+                        throw new InvalidRequestException("Category already exists at root level");
+                    });
+
+        } else {
+
+            categoryRepository.findByNameAndParentCategory_Id(name, parentCategory.getId())
+                    .ifPresent(c -> {
+                        throw new InvalidRequestException("Category already exists under this parent");
+                    });
+        }
+
+        Category category = new Category();
+
+        category.setName(name);
+        category.setParentCategory(parentCategory);
+        categoryRepository.save(category);
+
+        return category.getId();
     }
 }
