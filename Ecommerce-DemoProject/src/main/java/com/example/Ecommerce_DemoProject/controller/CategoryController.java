@@ -58,6 +58,7 @@ public class CategoryController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/view-categories")
     public Page<CategoryResponseDto> viewAllCategories(
 
@@ -78,6 +79,24 @@ public class CategoryController {
                 sort,
                 order,
                 categoryId
+        );
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/admin/category/{id}")
+    public ResponseEntity<ApiDataResponseDto> updateCategory(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateCategoryDto dto) {
+
+        UUID updatedId = adminCategoryService.updateCategory(id, dto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Category updated successfully",
+                        updatedId,
+                        200,
+                        LocalDateTime.now()
+                )
         );
     }
 

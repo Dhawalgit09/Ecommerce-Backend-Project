@@ -162,6 +162,12 @@ public class AdminCategoryService {
             throw new InvalidRequestException("Invalid pagination parameters");
         }
 
+        List<String> allowedFields = Arrays.asList("id", "name");
+
+        if (!allowedFields.contains(sort)) {
+            throw new InvalidRequestException("Invalid sort field: " + sort);
+        }
+
         Sort.Direction direction =
                 order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
 
@@ -257,5 +263,56 @@ public class AdminCategoryService {
         }
 
         return metadataMap;
+    }
+
+
+    @Transactional
+    public UUID updateCategory(UUID categoryId, UpdateCategoryDto dto) {
+
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() ->
+                        new CategoryNotFoundException("Category not found"));
+
+        String newName = dto.getName().trim().toLowerCase();
+
+        Category parent = category.getParentCategory();
+
+        if (parent != null && parent.getName().equalsIgnoreCase(newName)) {
+            throw new InvalidRequestException(
+                    "Category name cannot be same as its parent category"
+            );
+        }
+
+        if (parent == null) {
+
+            categoryRepository.findByNameAndParentCategoryIsNull(newName)
+                    .ifPresent(existing -> {
+
+                        if (!existing.getId().equals(categoryId)) {
+                            throw new InvalidRequestException(
+                                    "Category already exists at root level"
+                            );
+                        }
+                    });
+
+        }
+        else {
+
+            categoryRepository.findByNameAndParentCategory_Id(newName, parent.getId())
+                    .ifPresent(existing -> {
+
+                        if (!existing.getId().equals(categoryId)) {
+                            throw new InvalidRequestException(
+                                    "Category already exists under this parent"
+                            );
+                        }
+                    });
+        }
+
+        category.setName(newName);
+
+        categoryRepository.save(category);
+
+        return category.getId();
     }
 }
