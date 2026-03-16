@@ -100,4 +100,12 @@ public class CategoryController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admin/add-metadata-values")
+    public ApiDataResponseDto addMetadataFieldValues(
+            @Valid @RequestBody AddCategoryMetadataFieldValuesDto dto) {
+
+        return adminCategoryService.addMetadataFieldValues(dto);
+    }
+
 }

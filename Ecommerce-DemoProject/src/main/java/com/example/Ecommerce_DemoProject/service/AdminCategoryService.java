@@ -275,6 +275,9 @@ public class AdminCategoryService {
 
         String newName = dto.getName().trim().toLowerCase();
 
+        if (category.getName().equalsIgnoreCase(newName)) {
+            throw new InvalidRequestException("Category name is same as the existing name");
+        }
         Category parent = category.getParentCategory();
 
         if (parent != null && parent.getName().equalsIgnoreCase(newName)) {
@@ -315,4 +318,79 @@ public class AdminCategoryService {
 
         return category.getId();
     }
+
+    @Transactional
+    public ApiDataResponseDto addMetadataFieldValues(AddCategoryMetadataFieldValuesDto dto) {
+
+        Category category = categoryRepository.findById(dto.getCategoryId())
+                .orElseThrow(() ->
+                        new CategoryNotFoundException("Category not found"));
+
+        CategoryMetadataField metadataField =
+                metadataFieldRepository.findById(dto.getMetadataFieldId())
+                        .orElseThrow(() ->
+                                new InvalidRequestException("Metadata field not found"));
+
+        if(category.getChildren() != null && !category.getChildren().isEmpty()){
+            throw new InvalidRequestException(
+                    "Metadata can only be assigned to leaf categories"
+            );
+        }
+        List<String> values = dto.getValues();
+
+        if (values == null || values.isEmpty()) {
+            throw new InvalidRequestException("At least one value must be provided");
+        }
+
+        List<String> cleanedValues = values.stream()
+                .map(String::trim)
+                .map(String::toLowerCase)
+                .peek(v -> {
+                    if (v.contains(",")) {
+                        throw new InvalidRequestException(
+                                "Value cannot contain comma"
+                        );
+                    }
+                })
+                .filter(v -> !v.isEmpty())
+                .toList();
+
+        if (cleanedValues.isEmpty()) {
+            throw new InvalidRequestException("Values cannot be empty");
+        }
+
+        Set<String> uniqueValues = new HashSet<>(cleanedValues);
+
+        if (uniqueValues.size() != cleanedValues.size()) {
+            throw new InvalidRequestException("Values must be unique");
+        }
+
+        if (categoryMetadataFieldValuesRepository
+                .findByCategoryAndCategoryMetadataField(category, metadataField)
+                .isPresent()) {
+
+            throw new InvalidRequestException(
+                    "Metadata field already assigned to this category"
+            );
+        }
+
+        String joinedValues = String.join(",", uniqueValues);
+
+        CategoryMetadataFieldValues entity = new CategoryMetadataFieldValues();
+
+        entity.setCategory(category);
+        entity.setCategoryMetadataField(metadataField);
+        entity.setFieldValues(joinedValues);
+
+        CategoryMetadataFieldValues saved =
+                categoryMetadataFieldValuesRepository.save(entity);
+
+        return new ApiDataResponseDto(
+                "Metadata field values added successfully",
+                saved.getId(),
+                200,
+                LocalDateTime.now()
+        );
+    }
+
 }

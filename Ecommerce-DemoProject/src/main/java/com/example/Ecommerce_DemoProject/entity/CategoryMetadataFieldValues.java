@@ -13,7 +13,12 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "category_metadata_field_values")
+@Table(name = "category_metadata_field_values",uniqueConstraints = {
+        @UniqueConstraint(
+                columnNames = {"category_id","category_metadata_field_id"}
+        )
+}
+)
 public class CategoryMetadataFieldValues {
 
     @Id
