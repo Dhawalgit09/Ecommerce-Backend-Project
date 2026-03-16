@@ -3,23 +3,21 @@ package com.example.Ecommerce_DemoProject.service;
 import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.CategoryMetadataField;
+import com.example.Ecommerce_DemoProject.entity.CategoryMetadataFieldValues;
+import com.example.Ecommerce_DemoProject.exception.CategoryNotFoundException;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
 import com.example.Ecommerce_DemoProject.exception.MetadataFieldAlreadyExistsException;
 import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldRepository;
+import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldValuesRepository;
 import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,6 +27,7 @@ public class AdminCategoryService {
     private final CategoryMetadataFieldRepository metadataFieldRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final CategoryMetadataFieldValuesRepository categoryMetadataFieldValuesRepository;
 
     @Transactional
     public ApiDataResponseDto addMetadataField(MetadataFieldCreateRequestDto dto) {
@@ -149,5 +148,114 @@ public class AdminCategoryService {
         categoryRepository.save(category);
 
         return category.getId();
+    }
+
+
+    public Page<CategoryResponseDto> viewAllCategories(
+            Integer max,
+            Integer offset,
+            String sort,
+            String order,
+            UUID categoryId) {
+
+        if (max <= 0 || offset < 0) {
+            throw new InvalidRequestException("Invalid pagination parameters");
+        }
+
+        Sort.Direction direction =
+                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+
+        List<CategoryResponseDto> responseList = new ArrayList<>();
+        if (categoryId != null) {
+
+            Category category = categoryRepository.findById(categoryId)
+                    .orElseThrow(() ->
+                            new CategoryNotFoundException("Category not found"));
+
+            CategoryResponseDto dto = new CategoryResponseDto();
+
+            dto.setId(category.getId());
+            dto.setName(category.getName());
+            dto.setParentHierarchy(getParentHierarchy(category));
+            dto.setChildCategories(getChildren(category));
+            dto.setMetadataFields(getMetadata(category));
+
+            responseList.add(dto);
+
+            return new PageImpl<>(responseList, pageable, 1);
+        }
+
+        Page<Category> categoryPage = categoryRepository.findAll(pageable);
+
+        for (Category category : categoryPage.getContent()) {
+
+            CategoryResponseDto dto = new CategoryResponseDto();
+
+            dto.setId(category.getId());
+
+            dto.setName(category.getName());
+
+            dto.setParentHierarchy(getParentHierarchy(category));
+
+            dto.setChildCategories(getChildren(category));
+            dto.setMetadataFields(getMetadata(category));
+
+            responseList.add(dto);
+        }
+
+        return new PageImpl<>(responseList, pageable, categoryPage.getTotalElements());
+    }
+
+    private List<String> getParentHierarchy(Category category) {
+
+        List<String> parents = new ArrayList<>();
+
+        Category current = category.getParentCategory();
+
+        while (current != null) {
+
+            parents.add(current.getName());
+
+            current = current.getParentCategory();
+        }
+
+        return parents;
+    }
+
+    private List<String> getChildren(Category category) {
+
+        List<String> childrenNames = new ArrayList<>();
+
+        if (category.getChildren() != null) {
+
+            for (Category child : category.getChildren()) {
+
+                childrenNames.add(child.getName());
+            }
+        }
+        return childrenNames;
+    }
+
+    private Map<String, List<String>> getMetadata(Category category) {
+
+        Map<String, List<String>> metadataMap = new HashMap<>();
+
+        List<CategoryMetadataFieldValues> values =
+                categoryMetadataFieldValuesRepository.findByCategory(category);
+
+        for (CategoryMetadataFieldValues value : values) {
+
+            String fieldName =
+                    value.getCategoryMetadataField().getName();
+
+            List<String> fieldValues =
+                    Arrays.asList(value.getFieldValues().split(","));
+
+            metadataMap.put(fieldName, fieldValues);
+        }
+
+        return metadataMap;
     }
 }

@@ -1,12 +1,10 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.ApiDataResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CreateCategoryDto;
-import com.example.Ecommerce_DemoProject.dto.MetadataFieldCreateRequestDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -59,4 +57,28 @@ public class CategoryController {
                 new ApiDataResponseDto("Category created successfully", categoryId,200, LocalDateTime.now())
         );
     }
+
+    @GetMapping("/admin/view-categories")
+    public Page<CategoryResponseDto> viewAllCategories(
+
+            @RequestParam(defaultValue = "10") Integer max,
+
+            @RequestParam(defaultValue = "0") Integer offset,
+
+            @RequestParam(defaultValue = "name") String sort,
+
+            @RequestParam(defaultValue = "asc") String order,
+
+            @RequestParam(required = false) UUID categoryId
+    ) {
+
+        return adminCategoryService.viewAllCategories(
+                max,
+                offset,
+                sort,
+                order,
+                categoryId
+        );
+    }
+
 }

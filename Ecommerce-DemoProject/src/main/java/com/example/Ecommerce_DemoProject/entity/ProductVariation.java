@@ -32,7 +32,7 @@ import java.util.UUID;
 
     private Double price;
 
-    @Column(columnDefinition = "json")
+    @Column(nullable = false)
     private String metadata;
 
     @Column(name = "primary_image_name")

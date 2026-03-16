@@ -11,4 +11,6 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
     Optional<Category> findByNameAndParentCategory_Id(String name, UUID parentId);
 
     Optional<Category> findByNameAndParentCategoryIsNull(String name);
+
+    Optional<Category> findById(UUID id);
 }
