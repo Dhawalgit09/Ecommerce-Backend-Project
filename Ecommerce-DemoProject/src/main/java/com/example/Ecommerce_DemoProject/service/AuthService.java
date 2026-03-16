@@ -207,7 +207,6 @@ public class AuthService {
 
         userTokenRepository.delete(userToken);
 
-        // 9️⃣ Send confirmation email
         emailService.sendPasswordResetSuccessEmail(user.getEmail());
     }
 }

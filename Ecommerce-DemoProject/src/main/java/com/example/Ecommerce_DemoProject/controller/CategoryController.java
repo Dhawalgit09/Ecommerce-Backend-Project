@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
+import com.example.Ecommerce_DemoProject.service.SellerCategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,6 +19,7 @@ import java.util.UUID;
 public class CategoryController {
 
     private final AdminCategoryService adminCategoryService;
+    private final SellerCategoryService sellerCategoryService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/add-metadata-field")
@@ -106,6 +108,13 @@ public class CategoryController {
             @Valid @RequestBody AddCategoryMetadataFieldValuesDto dto) {
 
         return adminCategoryService.addMetadataFieldValues(dto);
+    }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @GetMapping("/seller/list-categories")
+    public ApiDataResponseDto getAllCategories(){
+
+        return sellerCategoryService.getAllLeafCategories();
     }
 
 }
