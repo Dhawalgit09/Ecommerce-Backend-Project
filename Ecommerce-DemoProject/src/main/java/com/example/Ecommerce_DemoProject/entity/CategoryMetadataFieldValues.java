@@ -29,5 +29,5 @@ public class CategoryMetadataFieldValues {
     private CategoryMetadataField categoryMetadataField;
 
     @Column(nullable = false)
-    private String values;
+    private String fieldValues;
 }

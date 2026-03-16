@@ -7,10 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/category")
@@ -20,12 +17,28 @@ public class CategoryController {
     private final AdminCategoryService adminCategoryService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/admin/metadata-field")
+    @PostMapping("/admin/add-metadata-field")
     public ResponseEntity<ApiDataResponseDto> addMetadataField(
             @Valid @RequestBody MetadataFieldCreateRequestDto dto
     ) {
 
         ApiDataResponseDto response = adminCategoryService.addMetadataField(dto);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/view-metadata-fields")
+    public ResponseEntity<ApiDataResponseDto> getAllMetadataFields(
+            @RequestParam(required = false) Integer max,
+            @RequestParam(required = false) Integer offset,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String order,
+            @RequestParam(required = false) String query
+    ) {
+
+        ApiDataResponseDto response =
+                adminCategoryService.getAllMetadataFields(max, offset, sort, order, query);
 
         return ResponseEntity.ok(response);
     }
