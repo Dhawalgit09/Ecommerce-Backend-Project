@@ -18,4 +18,8 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
 
     @Query("SELECT c FROM Category c WHERE c.children IS EMPTY")
     List<Category> findLeafCategories();
+
+    List<Category> findByParentCategoryIsNull();
+
+    List<Category> findByParentCategory(Category category);
 }

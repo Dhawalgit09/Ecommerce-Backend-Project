@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
+import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.SellerCategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class CategoryController {
 
     private final AdminCategoryService adminCategoryService;
     private final SellerCategoryService sellerCategoryService;
+    private final CustomerCategoryService customerCategoryService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/add-metadata-field")
@@ -115,6 +117,14 @@ public class CategoryController {
     public ApiDataResponseDto getAllCategories(){
 
         return sellerCategoryService.getAllLeafCategories();
+    }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/customer/list-categories")
+    public ApiDataResponseDto listCategories(
+            @RequestParam(required = false) UUID categoryId) {
+
+        return customerCategoryService.listCategories(categoryId);
     }
 
 }
