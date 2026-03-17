@@ -108,4 +108,23 @@ public class ProductController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @PutMapping("/seller/update-product/{productId}")
+    public ResponseEntity<ApiDataResponseDto> updateProduct(
+            @PathVariable UUID productId,
+            @Valid @RequestBody UpdateProductRequestDto dto) {
+
+        ProductResponseDto response =
+                sellerProductService.updateProduct(productId, dto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Product updated successfully",
+                        response,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }

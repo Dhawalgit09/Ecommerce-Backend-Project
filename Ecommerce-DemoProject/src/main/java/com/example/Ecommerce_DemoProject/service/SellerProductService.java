@@ -352,6 +352,60 @@ public class SellerProductService {
         product.setIsActive(false);
 
         productRepository.save(product);
+    }
 
+    @Transactional
+    public ProductResponseDto updateProduct(UUID productId, UpdateProductRequestDto dto) {
+
+        User seller = getLoggedInUser();
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+
+        if (!product.getSeller().getId().equals(seller.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to update this product");
+        }
+
+        if (Boolean.TRUE.equals(product.getIsDeleted())) {
+            throw new InvalidRequestException("Product is deleted");
+        }
+
+        if (dto.getName() != null && !dto.getName().equals(product.getName())) {
+
+            boolean exists = productRepository.existsByNameAndBrandAndCategoryAndSeller(
+                    dto.getName(),
+                    product.getBrand(),
+                    product.getCategory(),
+                    seller
+            );
+
+            if (exists) {
+                throw new InvalidRequestException(
+                        "Product already exists with same name, brand and category");
+            }
+
+            product.setName(dto.getName());
+        }
+
+        if (dto.getDescription() != null) {
+            product.setDescription(dto.getDescription());
+        }
+
+        if (dto.getIsCancellable() != null) {
+            product.setIsCancellable(dto.getIsCancellable());
+        }
+
+        if (dto.getIsReturnable() != null) {
+            product.setIsReturnable(dto.getIsReturnable());
+        }
+
+        Product updatedProduct = productRepository.save(product);
+
+        ProductResponseDto response = new ProductResponseDto();
+        response.setProductId(updatedProduct.getId());
+        response.setName(updatedProduct.getName());
+        response.setBrand(updatedProduct.getBrand());
+        response.setIsActive(updatedProduct.getIsActive());
+
+        return response;
     }
 }
