@@ -127,4 +127,19 @@ public class CategoryController {
         return customerCategoryService.listCategories(categoryId);
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/customer/filter-details")
+    public ApiDataResponseDto getCategoryFilters(@RequestParam UUID categoryId) {
+
+        CategoryFilterResponseDto response =
+                customerCategoryService.getCategoryFilters(categoryId);
+
+        return new ApiDataResponseDto(
+                "Filtering details fetched successfully",
+                response,
+                200,
+                LocalDateTime.now()
+        );
+    }
+
 }
