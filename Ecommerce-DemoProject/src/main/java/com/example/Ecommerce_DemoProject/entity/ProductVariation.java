@@ -18,7 +18,7 @@ import java.util.UUID;
         name = "product_variation", uniqueConstraints = {
                 @UniqueConstraint(columnNames = {"product_id", "metadata"})
         }
-)public class ProductVariation {
+)public class ProductVariation extends BaseEntity{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

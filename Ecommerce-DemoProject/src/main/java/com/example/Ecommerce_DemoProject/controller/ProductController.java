@@ -92,4 +92,20 @@ public class ProductController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @DeleteMapping("/seller/delete-product/{productId}")
+    public ResponseEntity<ApiResponseDto> deleteProduct(
+            @PathVariable UUID productId) {
+
+        sellerProductService.deleteProduct(productId);
+
+        return ResponseEntity.ok(
+                new ApiResponseDto(
+                        "Product Deleted Successfully",
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }

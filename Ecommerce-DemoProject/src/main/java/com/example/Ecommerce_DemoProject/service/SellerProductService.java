@@ -327,4 +327,31 @@ public class SellerProductService {
 
         return variationPage.map(this::mapVariationToDto);
     }
+
+    @Transactional
+    public void deleteProduct(UUID productId) {
+
+        User seller = getLoggedInUser();
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+
+        if (!product.getSeller().getId().equals(seller.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to delete this product");
+        }
+
+        if (Boolean.TRUE.equals(product.getIsDeleted())) {
+            throw new InvalidRequestException("Product is already deleted");
+        }
+
+        product.getVariations().forEach(variation -> {
+            variation.setIsDeleted(true);
+            variation.setIsActive(false);
+        });
+
+        product.setIsDeleted(true);
+        product.setIsActive(false);
+
+        productRepository.save(product);
+
+    }
 }
