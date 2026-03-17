@@ -1,9 +1,6 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.AddProductRequestDto;
-import com.example.Ecommerce_DemoProject.dto.AddProductVariationRequestDto;
-import com.example.Ecommerce_DemoProject.dto.ProductResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ProductVariationResponseDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.entity.ProductVariation;
@@ -16,12 +13,16 @@ import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductVariationRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +34,8 @@ public class SellerProductService {
     private final EmailService emailService;
     private final MetadataValidator metadataValidator;
     private final ProductVariationRepository productVariationRepository;
+    private static final List<String> ALLOWED_SORT_FIELDS =
+            List.of("id", "name", "brand");
 
     private User getLoggedInUser() {
 
@@ -64,6 +67,21 @@ public class SellerProductService {
         return map;
     }
 
+    private ProductWithCategoryResponseDto mapToDto(Product product) {
+
+        ProductWithCategoryResponseDto dto = new ProductWithCategoryResponseDto();
+
+        dto.setProductId(product.getId());
+        dto.setName(product.getName());
+        dto.setBrand(product.getBrand());
+        dto.setIsActive(product.getIsActive());
+
+        dto.setCategoryName(product.getCategory().getName());
+
+        return dto;
+    }
+
+    @Transactional
     public ProductResponseDto addProduct(AddProductRequestDto dto) {
 
         User seller = getLoggedInUser();
@@ -120,7 +138,7 @@ public class SellerProductService {
         return response;
     }
 
-
+    @Transactional
     public ProductVariationResponseDto addVariation(AddProductVariationRequestDto dto) {
 
         User user = getLoggedInUser();
@@ -179,5 +197,60 @@ public class SellerProductService {
 
         return response;
 
+    }
+
+
+    @Transactional(readOnly = true)
+    public Page<ProductWithCategoryResponseDto> getAllSellerProducts(int max, int offset, String sort,
+                                                         String order, String query, UUID productId
+    ) {
+
+        User seller = getLoggedInUser();
+
+        if (max <= 0 || max > 50) {
+            throw new InvalidRequestException("Max must be between 1 and 50");
+        }
+
+        if (offset < 0) {
+            throw new InvalidRequestException("Offset cannot be negative");
+        }
+
+        if (!ALLOWED_SORT_FIELDS.contains(sort)) {
+            throw new InvalidRequestException("Invalid sort field");
+        }
+
+        Sort.Direction direction =
+                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+
+        Page<Product> productPage;
+
+        if (productId != null) {
+            Product product = productRepository.findById(productId)
+                    .orElseThrow(() -> new InvalidRequestException("Product not found"));
+
+            if (!product.getSeller().getId().equals(seller.getId())) {
+                throw new UnauthorizedActionException("You are not allowed");
+            }
+
+            if (product.getIsDeleted()) {
+                throw new InvalidRequestException("Product is deleted");
+            }
+
+            return new PageImpl<>(
+                    List.of(mapToDto(product)),
+                    pageable,
+                    1
+            );
+        }
+
+        if (query != null && !query.isBlank()) {
+            productPage = productRepository.searchSellerProducts(seller, query, pageable);
+        } else {
+            productPage = productRepository.findBySellerAndIsDeletedFalse(seller, pageable);
+        }
+
+        return productPage.map(this::mapToDto);
     }
 }

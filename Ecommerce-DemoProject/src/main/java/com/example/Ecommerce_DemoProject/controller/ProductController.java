@@ -4,14 +4,13 @@ import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.SellerProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/product")
@@ -31,6 +30,7 @@ public class ProductController {
                         "Product Added successfully",response,200, LocalDateTime.now()));
     }
 
+    @PreAuthorize("hasRole('SELLER')")
     @PostMapping("/seller/add-variation")
     public ResponseEntity<ApiDataResponseDto> addVariation(
             @Valid @RequestBody AddProductVariationRequestDto dto) {
@@ -39,5 +39,31 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto("Product Variation Added Successfully",response,200,LocalDateTime.now()));
+    }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @GetMapping("/products")
+    public ResponseEntity<ApiDataResponseDto> getAllProducts(
+            @RequestParam(defaultValue = "10") int max,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String order,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) UUID productId
+    ) {
+
+        Page<ProductWithCategoryResponseDto> response =
+                sellerProductService.getAllSellerProducts(
+                        max, offset, sort, order, query, productId
+                );
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Products fetched successfully",
+                        response.getContent(),
+                        200,
+                        LocalDateTime.now()
+                )
+        );
     }
 }
