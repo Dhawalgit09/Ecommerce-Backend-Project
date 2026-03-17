@@ -81,6 +81,20 @@ public class SellerProductService {
         return dto;
     }
 
+    private ProductVariationResponseDto mapVariationToDto(ProductVariation v) {
+
+        ProductVariationResponseDto dto = new ProductVariationResponseDto();
+
+        dto.setId(v.getId());
+        dto.setProductId(v.getProduct().getId());
+        dto.setPrice(v.getPrice());
+        dto.setQuantityAvailable(v.getQuantityAvailable());
+        dto.setMetadata(v.getMetadata());
+        dto.setPrimaryImageName(v.getPrimaryImageName());
+
+        return dto;
+    }
+
     @Transactional
     public ProductResponseDto addProduct(AddProductRequestDto dto) {
 
@@ -252,5 +266,65 @@ public class SellerProductService {
         }
 
         return productPage.map(this::mapToDto);
+    }
+
+
+    @Transactional(readOnly = true)
+    public Page<ProductVariationResponseDto> getAllProductVariations(int max, int offset, String sort,
+                                                                     String order, UUID productId, UUID variationId
+    ) {
+
+        User seller = getLoggedInUser();
+
+        if (max <= 0 || max > 50) {
+            throw new InvalidRequestException("Max must be between 1 and 50");
+        }
+
+        if (offset < 0) {
+            throw new InvalidRequestException("Offset cannot be negative");
+        }
+
+        List<String> allowedSortFields = List.of("id", "price", "quantityAvailable");
+
+        if (!allowedSortFields.contains(sort)) {
+            throw new InvalidRequestException("Invalid sort field");
+        }
+
+        Sort.Direction direction =
+                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+
+        if (!product.getSeller().getId().equals(seller.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to view this product");
+        }
+
+        if (Boolean.TRUE.equals(product.getIsDeleted())) {
+            throw new InvalidRequestException("Product is deleted");
+        }
+
+        if (variationId != null) {
+
+            ProductVariation variation = productVariationRepository.findById(variationId)
+                    .orElseThrow(() -> new InvalidRequestException("Variation not found"));
+
+            if (!variation.getProduct().getId().equals(productId)) {
+                throw new InvalidRequestException("Variation does not belong to this product");
+            }
+
+            return new PageImpl<>(
+                    List.of(mapVariationToDto(variation)),
+                    pageable,
+                    1
+            );
+        }
+
+        Page<ProductVariation> variationPage =
+                productVariationRepository.findByProduct(product, pageable);
+
+        return variationPage.map(this::mapVariationToDto);
     }
 }

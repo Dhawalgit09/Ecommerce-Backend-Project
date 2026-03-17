@@ -2,6 +2,8 @@ package com.example.Ecommerce_DemoProject.repository;
 
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.entity.ProductVariation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -20,4 +22,7 @@ public interface ProductVariationRepository extends JpaRepository<ProductVariati
 
 
     boolean existsByProductAndMetadata(Product product, String metadata);
+
+    Page<ProductVariation> findByProduct(Product product, Pageable pageable);
+
 }

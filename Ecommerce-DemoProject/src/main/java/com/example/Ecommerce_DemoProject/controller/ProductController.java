@@ -42,7 +42,7 @@ public class ProductController {
     }
 
     @PreAuthorize("hasRole('SELLER')")
-    @GetMapping("/products")
+    @GetMapping("/seller/view-products")
     public ResponseEntity<ApiDataResponseDto> getAllProducts(
             @RequestParam(defaultValue = "10") int max,
             @RequestParam(defaultValue = "0") int offset,
@@ -60,6 +60,32 @@ public class ProductController {
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
                         "Products fetched successfully",
+                        response.getContent(),
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @GetMapping("/seller/view-variations")
+    public ResponseEntity<ApiDataResponseDto> getAllVariations(
+            @RequestParam UUID productId,
+            @RequestParam(defaultValue = "10") int max,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String order,
+            @RequestParam(required = false) UUID variationId
+    ) {
+
+        Page<ProductVariationResponseDto> response =
+                sellerProductService.getAllProductVariations(
+                        max, offset, sort, order, productId, variationId
+                );
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Product variations fetched successfully",
                         response.getContent(),
                         200,
                         LocalDateTime.now()
