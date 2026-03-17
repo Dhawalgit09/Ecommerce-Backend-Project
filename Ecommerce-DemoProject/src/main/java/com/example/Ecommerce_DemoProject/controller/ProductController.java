@@ -1,8 +1,6 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.AddProductRequestDto;
-import com.example.Ecommerce_DemoProject.dto.ApiDataResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ProductResponseDto;
+import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.SellerProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,5 +29,15 @@ public class ProductController {
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
                         "Product Added successfully",response,200, LocalDateTime.now()));
+    }
+
+    @PostMapping("/seller/add-variation")
+    public ResponseEntity<ApiDataResponseDto> addVariation(
+            @Valid @RequestBody AddProductVariationRequestDto dto) {
+
+        ProductVariationResponseDto response = sellerProductService.addVariation(dto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto("Product Variation Added Successfully",response,200,LocalDateTime.now()));
     }
 }

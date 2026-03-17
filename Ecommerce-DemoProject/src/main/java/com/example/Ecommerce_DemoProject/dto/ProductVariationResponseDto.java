@@ -1,0 +1,21 @@
+package com.example.Ecommerce_DemoProject.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.UUID;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class ProductVariationResponseDto {
+
+    private UUID id;
+    private UUID productId;
+    private Integer quantityAvailable;
+    private Double price;
+    private String metadata;
+    private String primaryImageName;
+}
+

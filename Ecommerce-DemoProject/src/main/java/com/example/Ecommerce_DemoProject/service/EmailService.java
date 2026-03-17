@@ -232,4 +232,24 @@ public class EmailService {
         mailSender.send(message);
     }
 
+    @Async
+    public void sendProductCreationEmailToAdmin(String productName, String sellerEmail) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo("dhawalsrivastava2583@gmail.com");
+        message.setSubject("New Product Created");
+
+        message.setText(
+                "Hello Admin,\n\n" +
+                        "A new product has been created.\n\n" +
+                        "Product Name: " + productName + "\n" +
+                        "Seller: " + sellerEmail + "\n\n" +
+                        "Please review and activate the product.\n\n" +
+                        "Regards,\nTeam"
+        );
+
+        mailSender.send(message);
+    }
+
 }

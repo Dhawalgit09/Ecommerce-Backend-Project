@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -27,9 +28,10 @@ import java.util.UUID;
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(name = "quantity_available")
+    @Column(name = "quantity_available",nullable = false)
     private Integer quantityAvailable;
 
+    @Column(nullable = false)
     private Double price;
 
     @Column(nullable = false)
@@ -37,6 +39,11 @@ import java.util.UUID;
 
     @Column(name = "primary_image_name")
     private String primaryImageName;
+
+    @ElementCollection
+    @CollectionTable(name = "product_variation_secondary_images")
+    @Column(name = "image")
+    private List<String> secondaryImages;
 
     @Column(name = "is_active")
     private Boolean isActive = false;
