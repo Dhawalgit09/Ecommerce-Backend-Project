@@ -22,4 +22,7 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
     List<Category> findByParentCategoryIsNull();
 
     List<Category> findByParentCategory(Category category);
+
+    boolean existsByParentCategory(Category category);
+
 }

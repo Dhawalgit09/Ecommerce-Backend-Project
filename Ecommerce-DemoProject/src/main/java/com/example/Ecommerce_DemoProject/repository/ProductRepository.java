@@ -1,6 +1,8 @@
 package com.example.Ecommerce_DemoProject.repository;
 
+import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.Product;
+import com.example.Ecommerce_DemoProject.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -18,5 +20,12 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     AND p.isActive = true
     """)
     List<String> findDistinctBrandsByCategoryIds(List<UUID> categoryIds);
+
+    boolean existsByNameAndBrandAndCategoryAndSeller(
+            String name,
+            String brand,
+            Category category,
+            User seller
+    );
 
 }

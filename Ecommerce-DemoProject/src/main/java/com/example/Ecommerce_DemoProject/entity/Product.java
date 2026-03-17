@@ -8,6 +8,7 @@ import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Getter
@@ -38,18 +39,18 @@ public class Product extends BaseEntity{
     private String brand;
 
     @Column(name = "is_cancellable")
-    private Boolean isCancellable;
+    private Boolean isCancellable = false;
 
     @Column(name = "is_returnable")
-    private Boolean isReturnable;
+    private Boolean isReturnable = false;
 
     @Column(name = "is_active")
     private Boolean isActive = false;
 
-    @OneToMany(mappedBy = "product",fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "product",cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @BatchSize(size = 10)
-    private List<ProductVariation> variations;
+    private Set<ProductVariation> variations;
 
-    @OneToMany(mappedBy = "product")
-    private List<ProductReview> reviews;
+    @OneToMany(mappedBy = "product",cascade = CascadeType.ALL)
+    private Set<ProductReview> reviews;
 }
