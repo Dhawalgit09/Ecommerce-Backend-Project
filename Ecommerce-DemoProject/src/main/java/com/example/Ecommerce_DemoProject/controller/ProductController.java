@@ -1,6 +1,8 @@
 package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
+import com.example.Ecommerce_DemoProject.service.CustomerProductService;
 import com.example.Ecommerce_DemoProject.service.SellerProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import java.util.UUID;
 public class ProductController {
 
     private final SellerProductService sellerProductService;
+    private final CustomerProductService customerProductService;
 
     @PreAuthorize("hasRole('SELLER')")
     @PostMapping("/seller/add-product")
@@ -140,6 +143,24 @@ public class ProductController {
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
                         "Product variation updated successfully",
+                        response,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/customer/view-product/{productId}")
+    public ResponseEntity<ApiDataResponseDto> viewProduct(
+            @PathVariable UUID productId) {
+
+        CustomerProductViewResponseDto response =
+                customerProductService.viewProduct(productId);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Product fetched successfully",
                         response,
                         200,
                         LocalDateTime.now()

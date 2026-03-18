@@ -27,4 +27,6 @@ public interface ProductVariationRepository extends JpaRepository<ProductVariati
 
     boolean existsByProductAndMetadataAndIdNot(Product product, String metadata, UUID id);
 
+    List<ProductVariation> findByProductAndIsActiveTrue(Product product);
+
 }
