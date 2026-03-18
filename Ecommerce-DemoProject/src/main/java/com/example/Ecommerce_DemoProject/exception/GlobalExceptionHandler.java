@@ -9,6 +9,7 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -362,6 +363,19 @@ public class GlobalExceptionHandler {
                         LocalDateTime.now()
                 ),
                 HttpStatus.BAD_REQUEST
+        );
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponseDto> handleNoResourceFoundException(
+            NoResourceFoundException ex) {
+
+        return ResponseEntity.status(400).body(
+                new ApiResponseDto(
+                        "Provide a proper end point does not meet the requirements",
+                        400,
+                        LocalDateTime.now()
+                )
         );
     }
 }

@@ -189,6 +189,106 @@ public class CustomerProductService {
                 .filter(Objects::nonNull)
                 .toList();
     }
+
+
+    @Transactional(readOnly = true)
+    public List<CustomerProductListResponseDto> viewSimilarProducts(
+            UUID productId,
+            int max,
+            int offset,
+            String sort,
+            String order
+    ) {
+
+        if (productId == null) {
+            throw new InvalidRequestException("Product ID cannot be null");
+        }
+
+        if (max <= 0) {
+            throw new InvalidRequestException("Max must be greater than 0");
+        }
+
+        if (offset < 0) {
+            throw new InvalidRequestException("Offset cannot be negative");
+        }
+
+        if (sort == null || sort.isBlank()) {
+            sort = "id";
+        }
+
+        List<String> allowedSortFields = List.of("id", "name", "brand");
+
+        if (!allowedSortFields.contains(sort)) {
+            throw new InvalidRequestException("Invalid sort field: " + sort);
+        }
+
+        if (order == null ||
+                (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))) {
+            throw new InvalidRequestException("Order must be 'asc' or 'desc'");
+        }
+
+        Sort.Direction direction =
+                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+
+        Product currentProduct = productRepository.findById(productId)
+                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+
+        if (Boolean.TRUE.equals(currentProduct.getIsDeleted())) {
+            throw new InvalidRequestException("Product is deleted");
+        }
+
+        if (!currentProduct.getIsActive()) {
+            throw new InvalidRequestException("Product is not active");
+        }
+
+        Category category = currentProduct.getCategory();
+
+        if (category == null) {
+            throw new InvalidRequestException("Product category not found");
+        }
+
+        List<Category> leafCategories = getLeafCategories(category);
+
+        List<UUID> categoryIds = leafCategories.stream()
+                .map(Category::getId)
+                .toList();
+
+        Page<Product> productPage =
+                productRepository.findByCategoryIdInAndIsActiveTrueAndIsDeletedFalse(categoryIds, pageable);
+
+        return productPage.getContent().stream()
+                .filter(p -> !p.getId().equals(productId)) // ❗ exclude current product
+                .map(product -> {
+
+                    List<ProductVariation> variations =
+                            productVariationRepository.findByProductAndIsActiveTrue(product);
+
+                    if (variations.isEmpty()) {
+                        return null;
+                    }
+
+                    CustomerProductListResponseDto dto =
+                            new CustomerProductListResponseDto();
+
+                    dto.setProductId(product.getId());
+                    dto.setName(product.getName());
+                    dto.setBrand(product.getBrand());
+                    dto.setCategoryName(product.getCategory().getName());
+
+                    List<ProductVariationResponseDto> variationDtos =
+                            variations.stream()
+                                    .map(this::mapVariationToDto)
+                                    .toList();
+
+                    dto.setVariations(variationDtos);
+
+                    return dto;
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    }
 }
 
 

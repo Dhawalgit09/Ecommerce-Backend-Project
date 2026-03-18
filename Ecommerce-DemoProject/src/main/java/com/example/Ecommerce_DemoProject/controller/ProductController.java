@@ -190,4 +190,27 @@ public class ProductController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/customer/view-similar-products/{productId}")
+    public ResponseEntity<ApiDataResponseDto> viewSimilarProducts(
+            @PathVariable UUID productId,
+            @RequestParam(defaultValue = "10") int max,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String order
+    ) {
+
+        var response = customerProductService
+                .viewSimilarProducts(productId, max, offset, sort, order);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Similar products fetched successfully",
+                        response,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }
