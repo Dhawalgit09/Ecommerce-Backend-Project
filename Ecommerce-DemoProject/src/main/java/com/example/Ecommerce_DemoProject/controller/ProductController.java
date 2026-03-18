@@ -241,4 +241,22 @@ public class ProductController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/admin/activate-deactivate/{productId}")
+    public ResponseEntity<ApiResponseDto> activateDeactivateProduct(
+            @PathVariable UUID productId,
+            @RequestParam boolean active
+    ) {
+
+        adminProductService.activateDeactivateProduct(productId, active);
+
+        return ResponseEntity.ok(
+                new ApiResponseDto(
+                        active ? "Product activated successfully" : "Product deactivated successfully",
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }

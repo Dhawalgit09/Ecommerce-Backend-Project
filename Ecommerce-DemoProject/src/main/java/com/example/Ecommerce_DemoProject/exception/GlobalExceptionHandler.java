@@ -189,7 +189,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleTypeMismatch(Exception ex) {
 
         ErrorResponseDto error = new ErrorResponseDto(
-                "Invalid ID format. Please provide a valid UUID.",
+                "Invalid request parameter",
                 HttpStatus.BAD_REQUEST.value(),
                 null,
                 LocalDateTime.now()

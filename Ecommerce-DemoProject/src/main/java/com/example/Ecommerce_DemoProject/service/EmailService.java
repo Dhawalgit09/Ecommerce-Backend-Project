@@ -252,4 +252,38 @@ public class EmailService {
         mailSender.send(message);
     }
 
+    @Async
+    public void sendProductActivatedEmail(String email, String productName) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(email);
+            message.setSubject("Product Activated");
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your product '" + productName + "' has been activated by admin.\n\n" +
+                            "Regards,\nEcommerce Team"
+            );
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send product activation email");
+        }
+    }
+
+    @Async
+    public void sendProductDeactivatedEmail(String email, String productName) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(email);
+            message.setSubject("Product Deactivated");
+            message.setText(
+                    "Hello,\n\n" +
+                            "Your product '" + productName + "' has been deactivated by admin.\n\n" +
+                            "Regards,\nEcommerce Team"
+            );
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new EmailSendException("Failed to send product deactivation email");
+        }
+    }
+
 }

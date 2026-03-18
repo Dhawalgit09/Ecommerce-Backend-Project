@@ -30,6 +30,7 @@ public class AdminProductService {
     private final ProductVariationRepository productVariationRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final EmailService emailService;
 
     private ProductVariationResponseDto mapVariation(ProductVariation v) {
         ProductVariationResponseDto dto = new ProductVariationResponseDto();
@@ -157,6 +158,49 @@ public class AdminProductService {
                 .stream()
                 .map(this::mapProduct)
                 .toList();
+    }
+
+    @Transactional
+    public void activateDeactivateProduct(UUID productId, boolean active) {
+
+        if (productId == null) {
+            throw new InvalidRequestException("Product ID cannot be null");
+        }
+
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new InvalidRequestException("Product not found with id: " + productId));
+
+        if (Boolean.TRUE.equals(product.getIsActive()) == active) {
+            throw new InvalidRequestException(
+                    active ? "Product is already active" : "Product is already inactive"
+            );
+        }
+
+        if (active) {
+            List<ProductVariation> variations =
+                    productVariationRepository.findByProduct(product);
+
+            boolean hasActiveVariation = variations.stream()
+                    .anyMatch(v -> Boolean.TRUE.equals(v.getIsActive()));
+
+            if (!hasActiveVariation) {
+                throw new InvalidRequestException(
+                        "Cannot activate product without at least one active variation"
+                );
+            }
+        }
+
+        product.setIsActive(active);
+        productRepository.save(product);
+
+        String email = product.getSeller().getEmail();
+
+        if (active) {
+            emailService.sendProductActivatedEmail(email, product.getName());
+        } else {
+            emailService.sendProductDeactivatedEmail(email, product.getName());
+        }
+
     }
 
 }
