@@ -52,4 +52,10 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
             Pageable pageable
     );
 
+    Page<Product> findByCategoryIdIn(List<UUID> categoryIds, Pageable pageable);
+
+    Page<Product> findBySellerId(UUID sellerId, Pageable pageable);
+
+    Page<Product> findBySellerIdAndCategoryIdIn(UUID sellerId, List<UUID> categoryIds, Pageable pageable);
+
 }

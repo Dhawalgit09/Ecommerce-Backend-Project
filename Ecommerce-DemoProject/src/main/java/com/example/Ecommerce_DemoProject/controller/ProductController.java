@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.service.AdminProductService;
 import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.CustomerProductService;
 import com.example.Ecommerce_DemoProject.service.SellerProductService;
@@ -21,6 +22,7 @@ public class ProductController {
 
     private final SellerProductService sellerProductService;
     private final CustomerProductService customerProductService;
+    private final AdminProductService adminProductService;
 
     @PreAuthorize("hasRole('SELLER')")
     @PostMapping("/seller/add-product")
@@ -207,6 +209,32 @@ public class ProductController {
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
                         "Similar products fetched successfully",
+                        response,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/view-products")
+    public ResponseEntity<ApiDataResponseDto> adminViewProducts(
+            @RequestParam(defaultValue = "10") int max,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String order,
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) UUID productId,
+            @RequestParam(required = false) UUID sellerId
+    ) {
+
+        var response = adminProductService.viewAllProducts(
+                max, offset, sort, order, categoryId, productId,sellerId
+        );
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Admin products fetched successfully",
                         response,
                         200,
                         LocalDateTime.now()

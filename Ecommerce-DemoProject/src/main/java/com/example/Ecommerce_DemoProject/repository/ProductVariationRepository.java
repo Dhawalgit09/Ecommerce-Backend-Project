@@ -25,6 +25,8 @@ public interface ProductVariationRepository extends JpaRepository<ProductVariati
 
     Page<ProductVariation> findByProduct(Product product, Pageable pageable);
 
+    List<ProductVariation> findByProduct(Product product);
+
     boolean existsByProductAndMetadataAndIdNot(Product product, String metadata, UUID id);
 
     List<ProductVariation> findByProductAndIsActiveTrue(Product product);
