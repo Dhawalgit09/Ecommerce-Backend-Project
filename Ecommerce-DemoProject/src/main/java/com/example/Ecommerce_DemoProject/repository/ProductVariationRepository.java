@@ -29,4 +29,6 @@ public interface ProductVariationRepository extends JpaRepository<ProductVariati
 
     List<ProductVariation> findByProductAndIsActiveTrue(Product product);
 
+    boolean existsByProductAndIsActiveTrue(Product product);
+
 }

@@ -167,4 +167,27 @@ public class ProductController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @GetMapping("/customer/view-products")
+    public ResponseEntity<ApiDataResponseDto> viewAllProducts(
+            @RequestParam(defaultValue = "10") int max,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String order,
+            @RequestParam(required = false) UUID categoryId
+    ) {
+
+        var response = customerProductService
+                .viewAllProducts(max, offset, sort, order, categoryId);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Products fetched successfully",
+                        response,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }

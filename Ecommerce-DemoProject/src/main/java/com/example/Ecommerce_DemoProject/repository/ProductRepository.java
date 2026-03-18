@@ -45,4 +45,11 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
             Pageable pageable
     );
 
+    Page<Product> findByIsActiveTrueAndIsDeletedFalse(Pageable pageable);
+
+    Page<Product> findByCategoryIdInAndIsActiveTrueAndIsDeletedFalse(
+            List<UUID> categoryIds,
+            Pageable pageable
+    );
+
 }

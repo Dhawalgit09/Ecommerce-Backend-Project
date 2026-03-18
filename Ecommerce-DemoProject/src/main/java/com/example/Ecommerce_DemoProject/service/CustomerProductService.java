@@ -1,17 +1,26 @@
 package com.example.Ecommerce_DemoProject.service;
 
+import com.example.Ecommerce_DemoProject.dto.CustomerProductListResponseDto;
 import com.example.Ecommerce_DemoProject.dto.CustomerProductViewResponseDto;
 import com.example.Ecommerce_DemoProject.dto.ProductVariationResponseDto;
+import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.entity.ProductVariation;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
+import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductVariationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -20,6 +29,7 @@ public class CustomerProductService {
 
     private final ProductRepository productRepository;
     private final ProductVariationRepository productVariationRepository;
+    private final CategoryRepository categoryRepository;
 
     private ProductVariationResponseDto mapVariationToDto(ProductVariation v) {
 
@@ -33,6 +43,21 @@ public class CustomerProductService {
         dto.setPrimaryImageName(v.getPrimaryImageName());
 
         return dto;
+    }
+
+    private List<Category> getLeafCategories(Category category) {
+
+        if (category.getChildren() == null || category.getChildren().isEmpty()) {
+            return List.of(category);
+        }
+
+        List<Category> result = new ArrayList<>();
+
+        for (Category child : category.getChildren()) {
+            result.addAll(getLeafCategories(child));
+        }
+
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -76,6 +101,93 @@ public class CustomerProductService {
         response.setVariations(variationDtos);
 
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomerProductListResponseDto> viewAllProducts(
+            int max,
+            int offset,
+            String sort,
+            String order,
+            UUID categoryId
+    ) {
+
+        if (max <= 0) {
+            throw new InvalidRequestException("Max must be greater than 0");
+        }
+
+        if (offset < 0) {
+            throw new InvalidRequestException("Offset cannot be negative");
+        }
+
+        List<String> allowedSortFields = List.of("id", "name", "brand");
+
+        if (!allowedSortFields.contains(sort)) {
+            throw new InvalidRequestException("Invalid sort field: " + sort);
+        }
+
+        if (sort == null || sort.isBlank()) {
+            sort = "id";
+        }
+
+        if (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc")) {
+            throw new InvalidRequestException("Order must be 'asc' or 'desc'");
+        }
+
+        Sort.Direction direction =
+                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+
+        Page<Product> productPage;
+
+        if (categoryId != null) {
+
+            Category category = categoryRepository.findById(categoryId)
+                    .orElseThrow(() -> new InvalidRequestException("Category not found"));
+
+            List<Category> leafCategories = getLeafCategories(category);
+
+            List<UUID> categoryIds = leafCategories.stream()
+                    .map(Category::getId)
+                    .toList();
+
+            productPage = productRepository
+                    .findByCategoryIdInAndIsActiveTrueAndIsDeletedFalse(categoryIds, pageable);
+
+        } else {
+
+            productPage = productRepository
+                    .findByIsActiveTrueAndIsDeletedFalse(pageable);
+        }
+        return productPage.getContent().stream()
+                .map(product -> {
+
+                    List<ProductVariation> variations =
+                            productVariationRepository.findByProductAndIsActiveTrue(product);
+
+                    if (variations.isEmpty()) {
+                        return null;
+                    }
+
+                    CustomerProductListResponseDto dto = new CustomerProductListResponseDto();
+
+                    dto.setProductId(product.getId());
+                    dto.setName(product.getName());
+                    dto.setBrand(product.getBrand());
+                    dto.setCategoryName(product.getCategory().getName());
+
+                    List<ProductVariationResponseDto> variationDtos =
+                            variations.stream()
+                                    .map(this::mapVariationToDto)
+                                    .toList();
+
+                    dto.setVariations(variationDtos);
+
+                    return dto;
+                })
+                .filter(Objects::nonNull)
+                .toList();
     }
 }
 
