@@ -127,4 +127,23 @@ public class ProductController {
                 )
         );
     }
+
+    @PreAuthorize("hasRole('SELLER')")
+    @PutMapping("/seller/update-variation/{variationId}")
+    public ResponseEntity<ApiDataResponseDto> updateVariation(
+            @PathVariable UUID variationId,
+            @RequestBody UpdateProductVariationRequestDto dto) {
+
+        ProductVariationResponseDto response =
+                sellerProductService.updateProductVariation(variationId, dto);
+
+        return ResponseEntity.ok(
+                new ApiDataResponseDto(
+                        "Product variation updated successfully",
+                        response,
+                        200,
+                        LocalDateTime.now()
+                )
+        );
+    }
 }

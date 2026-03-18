@@ -408,4 +408,90 @@ public class SellerProductService {
 
         return response;
     }
+
+    @Transactional
+    public ProductVariationResponseDto updateProductVariation(UUID variationId,
+                                                              UpdateProductVariationRequestDto dto) {
+
+        User seller = getLoggedInUser();
+
+        ProductVariation variation = productVariationRepository.findById(variationId)
+                .orElseThrow(() -> new InvalidRequestException("Variation not found"));
+
+        Product product = variation.getProduct();
+
+        if (!product.getSeller().getId().equals(seller.getId())) {
+            throw new UnauthorizedActionException("You are not allowed to update this variation");
+        }
+
+        if (Boolean.TRUE.equals(product.getIsDeleted())) {
+            throw new InvalidRequestException("Product is deleted");
+        }
+
+        if (!product.getIsActive()) {
+            throw new InvalidRequestException("Product is not active");
+        }
+
+        if (dto.getMetadata() != null) {
+
+            Map<String, String> metadataMap =
+                    metadataValidator.validate(product, dto.getMetadata());
+
+            String normalizedMetadata = metadataMap.entrySet()
+                    .stream()
+                    .map(e -> e.getKey() + "=" + e.getValue())
+                    .sorted()
+                    .reduce((a, b) -> a + "," + b)
+                    .orElse("");
+
+            boolean exists = productVariationRepository
+                    .existsByProductAndMetadataAndIdNot(product, normalizedMetadata, variationId);
+
+            if (exists) {
+                throw new InvalidRequestException("Another variation already exists with same metadata");
+            }
+
+            product.getVariations().forEach(v -> {
+                if (!v.getId().equals(variationId)) {
+                    Map<String, String> existing = parseStoredMetadata(v.getMetadata());
+                    if (!existing.keySet().equals(metadataMap.keySet())) {
+                        throw new InvalidRequestException("Metadata structure mismatch");
+                    }
+                }
+            });
+
+            variation.setMetadata(normalizedMetadata);
+        }
+
+        if (dto.getPrice() != null) {
+            if (dto.getPrice() <= 0) {
+                throw new InvalidRequestException("Price must be greater than 0");
+            }
+            variation.setPrice(dto.getPrice());
+        }
+
+        if (dto.getQuantityAvailable() != null) {
+            if (dto.getQuantityAvailable() < 0) {
+                throw new InvalidRequestException("Quantity cannot be negative");
+            }
+            variation.setQuantityAvailable(dto.getQuantityAvailable());
+        }
+
+        if (dto.getPrimaryImageName() != null) {
+            imageValidate(dto.getPrimaryImageName());
+            variation.setPrimaryImageName(dto.getPrimaryImageName());
+        }
+
+        if (dto.getSecondaryImages() != null) {
+            variation.setSecondaryImages(dto.getSecondaryImages());
+        }
+
+        if (dto.getIsActive() != null) {
+            variation.setIsActive(dto.getIsActive());
+        }
+
+        ProductVariation updated = productVariationRepository.save(variation);
+
+        return mapVariationToDto(updated);
+    }
 }
