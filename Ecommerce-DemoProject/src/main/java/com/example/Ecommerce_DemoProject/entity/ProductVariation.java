@@ -14,11 +14,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(
-        name = "product_variation", uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"product_id", "metadata"})
-        }
-)public class ProductVariation extends BaseEntity{
+@Table(name = "product_variation")
+public class ProductVariation extends BaseEntity{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -34,7 +31,7 @@ import java.util.UUID;
     @Column(nullable = false)
     private Double price;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "json")
     private String metadata;
 
     @Column(name = "primary_image_name")

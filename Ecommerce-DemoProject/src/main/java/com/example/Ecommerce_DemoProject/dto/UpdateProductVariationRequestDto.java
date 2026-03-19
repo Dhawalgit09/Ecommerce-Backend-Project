@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 
 @Data
 @AllArgsConstructor
@@ -13,7 +14,7 @@ public class UpdateProductVariationRequestDto {
 
     private Integer quantityAvailable;
     private Double price;
-    private String metadata;
+    private Map<String, Object> metadata;
     private String primaryImageName;
     private List<String> secondaryImages;
     private Boolean isActive;

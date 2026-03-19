@@ -19,7 +19,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -54,19 +53,6 @@ public class SellerProductService {
         }
     }
 
-    private Map<String, String> parseStoredMetadata(String metadata) {
-
-        Map<String, String> map = new HashMap<>();
-        String[] pairs = metadata.split(",");
-        metadata = metadata.replaceAll("[{}]", "");
-        for (String pair : pairs) {
-            String[] keyValue = pair.split("=");
-            map.put(keyValue[0], keyValue[1]);
-        }
-
-        return map;
-    }
-
     private ProductWithCategoryResponseDto mapToDto(Product product) {
 
         ProductWithCategoryResponseDto dto = new ProductWithCategoryResponseDto();
@@ -89,7 +75,7 @@ public class SellerProductService {
         dto.setProductId(v.getProduct().getId());
         dto.setPrice(v.getPrice());
         dto.setQuantityAvailable(v.getQuantityAvailable());
-        dto.setMetadata(v.getMetadata());
+        dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
         dto.setPrimaryImageName(v.getPrimaryImageName());
 
         return dto;
@@ -170,21 +156,19 @@ public class SellerProductService {
         Map<String, String> metadataMap =
                 metadataValidator.validate(product, dto.getMetadata());
 
-        String normalizedMetadata = metadataMap.entrySet()
-                .stream()
-                .map(e -> e.getKey() + "=" + e.getValue())
-                .sorted()
-                .reduce((a, b) -> a + "," + b)
-                .orElse("");
-
-        if (productVariationRepository.existsByProductAndMetadata(product, normalizedMetadata)) {
-            throw new InvalidRequestException("Variation already exists");
-        }
+        String normalizedMetadata = metadataValidator.normalizeMetadata(metadataMap);
 
         imageValidate(dto.getPrimaryImageName());
 
-        product.getVariations().forEach(v -> {
-            Map<String, String> existing = parseStoredMetadata(v.getMetadata());
+        List<ProductVariation> existingVariations = productVariationRepository.findByProduct(product);
+
+        existingVariations.forEach(v -> {
+            Map<String, String> existing = metadataValidator.parseStoredMetadata(v.getMetadata());
+
+            if (metadataValidator.normalizeMetadata(existing).equals(normalizedMetadata)) {
+                throw new InvalidRequestException("Variation already exists");
+            }
+
             if (!existing.keySet().equals(metadataMap.keySet())) {
                 throw new InvalidRequestException("Metadata structure mismatch");
             }
@@ -206,7 +190,7 @@ public class SellerProductService {
         response.setProductId(product.getId());
         response.setPrice(variation.getPrice());
         response.setQuantityAvailable(variation.getQuantityAvailable());
-        response.setMetadata(variation.getMetadata());
+        response.setMetadata(metadataValidator.parseStoredMetadata(variation.getMetadata()));
         response.setPrimaryImageName(variation.getPrimaryImageName());
 
         return response;
@@ -437,23 +421,16 @@ public class SellerProductService {
             Map<String, String> metadataMap =
                     metadataValidator.validate(product, dto.getMetadata());
 
-            String normalizedMetadata = metadataMap.entrySet()
-                    .stream()
-                    .map(e -> e.getKey() + "=" + e.getValue())
-                    .sorted()
-                    .reduce((a, b) -> a + "," + b)
-                    .orElse("");
+            String normalizedMetadata = metadataValidator.normalizeMetadata(metadataMap);
 
-            boolean exists = productVariationRepository
-                    .existsByProductAndMetadataAndIdNot(product, normalizedMetadata, variationId);
-
-            if (exists) {
-                throw new InvalidRequestException("Another variation already exists with same metadata");
-            }
-
-            product.getVariations().forEach(v -> {
+            productVariationRepository.findByProduct(product).forEach(v -> {
                 if (!v.getId().equals(variationId)) {
-                    Map<String, String> existing = parseStoredMetadata(v.getMetadata());
+                    Map<String, String> existing = metadataValidator.parseStoredMetadata(v.getMetadata());
+
+                    if (metadataValidator.normalizeMetadata(existing).equals(normalizedMetadata)) {
+                        throw new InvalidRequestException("Another variation already exists with same metadata");
+                    }
+
                     if (!existing.keySet().equals(metadataMap.keySet())) {
                         throw new InvalidRequestException("Metadata structure mismatch");
                     }

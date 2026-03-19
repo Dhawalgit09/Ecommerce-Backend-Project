@@ -4,6 +4,9 @@ import com.example.Ecommerce_DemoProject.entity.CategoryMetadataFieldValues;
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
 import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldValuesRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -15,11 +18,12 @@ import java.util.stream.Collectors;
 public class MetadataValidator {
 
     private final CategoryMetadataFieldValuesRepository repository;
+    private final ObjectMapper objectMapper;
 
 
-    public Map<String, String> validate(Product product, String metadata) {
+    public Map<String, String> validate(Product product, Map<String, Object> metadata) {
 
-        Map<String, String> metadataMap = parseMetadata(metadata);
+        Map<String, String> metadataMap = convertRawMetadataMap(metadata);
 
         if (metadataMap.isEmpty()) {
             throw new InvalidRequestException("Metadata must contain at least one field");
@@ -57,15 +61,99 @@ public class MetadataValidator {
         return new TreeMap<>(metadataMap);
     }
 
-    private Map<String, String> parseMetadata(String metadata) {
+    public String normalizeMetadata(Map<String, String> metadataMap) {
+        try {
+            return objectMapper.writeValueAsString(new TreeMap<>(metadataMap));
+        } catch (JsonProcessingException ex) {
+            throw new InvalidRequestException("Invalid metadata format");
+        }
+    }
 
-        Map<String, String> map = new HashMap<>();
+    public String normalizeStoredMetadata(String metadata) {
+        Map<String, String> metadataMap = parseStoredMetadata(metadata);
+        return normalizeMetadata(metadataMap);
+    }
+
+    public Map<String, String> parseStoredMetadata(String metadata) {
+        try {
+            return parseJsonMetadata(metadata);
+        } catch (InvalidRequestException ex) {
+            return parseLegacyMetadata(metadata);
+        }
+    }
+
+    private Map<String, String> convertRawMetadataMap(Map<String, Object> rawMap) {
+
+        if (rawMap == null || rawMap.isEmpty()) {
+            throw new InvalidRequestException("Metadata must contain at least one field");
+        }
+
+        Map<String, String> map = new TreeMap<>();
+
+        for (Map.Entry<String, Object> entry : rawMap.entrySet()) {
+
+            String key = entry.getKey() == null ? "" : entry.getKey().trim().toLowerCase();
+            Object rawValue = entry.getValue();
+
+            if (key.isEmpty() || rawValue == null) {
+                throw new InvalidRequestException("Metadata key/value cannot be empty");
+            }
+
+            if (rawValue instanceof Map || rawValue instanceof Collection) {
+                throw new InvalidRequestException("Metadata values must be plain text or number");
+            }
+
+            String value = String.valueOf(rawValue).trim().toLowerCase();
+
+            if (value.isEmpty()) {
+                throw new InvalidRequestException("Metadata key/value cannot be empty");
+            }
+
+            map.put(key, value);
+        }
+
+        return map;
+    }
+
+    private Map<String, String> parseJsonMetadata(String metadata) {
+
+        if (metadata == null || metadata.isBlank()) {
+            throw new InvalidRequestException("Metadata must be a valid JSON object");
+        }
+
+        Map<String, Object> rawMap;
 
         try {
-            String[] pairs = metadata.split(",");
+            rawMap = objectMapper.readValue(
+                    metadata,
+                    new TypeReference<Map<String, Object>>() {
+                    }
+            );
+        } catch (Exception ex) {
+            throw new InvalidRequestException("Metadata must be a valid JSON object");
+        }
+
+        return convertRawMetadataMap(rawMap);
+    }
+
+    private Map<String, String> parseLegacyMetadata(String metadata) {
+
+        if (metadata == null || metadata.isBlank()) {
+            throw new InvalidRequestException("Invalid metadata format");
+        }
+
+        String cleanedMetadata = metadata.replaceAll("[{}]", "").trim();
+
+        if (cleanedMetadata.isEmpty()) {
+            throw new InvalidRequestException("Invalid metadata format");
+        }
+
+        Map<String, String> map = new TreeMap<>();
+
+        try {
+            String[] pairs = cleanedMetadata.split(",");
 
             for (String pair : pairs) {
-
                 String[] keyValue = pair.split("=");
 
                 if (keyValue.length != 2) {
@@ -81,8 +169,9 @@ public class MetadataValidator {
 
                 map.put(key, value);
             }
-
-        } catch (Exception e) {
+        } catch (InvalidRequestException ex) {
+            throw ex;
+        } catch (Exception ex) {
             throw new InvalidRequestException("Invalid metadata format");
         }
 
