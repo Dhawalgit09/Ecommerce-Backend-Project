@@ -55,31 +55,9 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public LoginResponseDto loginCustomer(LoginRequestDto request) {
-        return login(request, "ROLE_CUSTOMER");
-    }
-
-    @Override
-    public LoginResponseDto loginSeller(LoginRequestDto request) {
-        return login(request, "ROLE_SELLER");
-    }
-
-    @Override
-    public LoginResponseDto loginAdmin(LoginRequestDto request) {
-        return login(request, "ROLE_ADMIN");
-    }
-
-    private LoginResponseDto login(LoginRequestDto request, String expectedRole) {
-
+    public LoginResponseDto login(LoginRequestDto request) {
         User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
                 .orElseThrow(() -> new InvalidEmailException("Email does not exist"));
-
-        boolean hasRole = user.getRoles().stream()
-                .anyMatch(role -> role.getAuthority().equals(expectedRole));
-
-        if (!hasRole) {
-            throw new UnauthorizedRoleException("User does not have permission for this login");
-        }
 
         if (!user.isActive()) {
             throw new AccountNotActivatedException("Account is not activated");

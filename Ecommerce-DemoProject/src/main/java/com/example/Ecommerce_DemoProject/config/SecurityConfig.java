@@ -81,16 +81,12 @@ public class SecurityConfig {
                                 "/customer/resendactivation",
                                 "/seller/register",
                                 "/auth/refresh-token",
-                                "/login/customer",
-                                "/login/seller",
-                                "/login/admin",
+                                "/auth/login",
                                 "/auth/forgot-password",
                                 "/auth/reset-password"
                         ).permitAll()
 
-                        .requestMatchers("/logout/customer").hasRole("CUSTOMER")
-                        .requestMatchers("/logout/seller").hasRole("SELLER")
-                        .requestMatchers("/logout/admin").hasRole("ADMIN")
+                        .requestMatchers("/auth/logout").authenticated()
 
                         .anyRequest().authenticated()
                 )

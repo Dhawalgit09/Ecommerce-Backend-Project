@@ -9,11 +9,7 @@ import com.example.Ecommerce_DemoProject.exception.TokenAlreadyLoggedOutExceptio
 
 public interface AuthService {
 
-    LoginResponseDto loginCustomer(LoginRequestDto request);
-
-    LoginResponseDto loginSeller(LoginRequestDto request);
-
-    LoginResponseDto loginAdmin(LoginRequestDto request);
+    LoginResponseDto login(LoginRequestDto request);
 
     LoginResponseDto refreshToken(RefreshTokenRequestDto request);
 

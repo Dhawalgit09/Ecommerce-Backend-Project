@@ -1,11 +1,13 @@
 package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.auth.ForgotPasswordRequestDto;
+import com.example.Ecommerce_DemoProject.dto.auth.LoginRequestDto;
 import com.example.Ecommerce_DemoProject.dto.auth.LoginResponseDto;
 import com.example.Ecommerce_DemoProject.dto.auth.RefreshTokenRequestDto;
 import com.example.Ecommerce_DemoProject.dto.auth.ResetPasswordRequestDto;
 import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,27 @@ public class AuthController {
 
     public AuthController(AuthService authService) {
         this.authService = authService;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDto> login(
+            @Valid @RequestBody LoginRequestDto request
+    ) {
+        return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponseDto> logout(HttpServletRequest request) {
+
+        authService.logout(request.getHeader("Authorization"));
+        ApiResponseDto response =
+                new ApiResponseDto(
+                        "Logged out successfully",
+                        200,
+                        LocalDateTime.now()
+                );
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/refresh-token")
