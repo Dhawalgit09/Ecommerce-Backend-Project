@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -242,7 +243,11 @@ public class CustomerService {
     }
 
     @Transactional
-    public List<String> updateCustomerProfile(String email, UpdateCustomerProfileRequestDto dto) {
+    public List<String> updateCustomerProfile(
+            String email,
+            UpdateCustomerProfileRequestDto dto,
+            MultipartFile image
+    ) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
@@ -260,7 +265,7 @@ public class CustomerService {
 
         if (dto.getFirstName() == null &&
                 dto.getLastName() == null &&
-                (dto.getImage() == null || dto.getImage().isEmpty()) &&
+                (image == null || image.isEmpty()) &&
                 dto.getContact() == null) {
 
             throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
@@ -278,8 +283,8 @@ public class CustomerService {
             updatedFields.add("lastName");
         }
 
-        if (dto.getImage() != null && !dto.getImage().isEmpty()) {
-            imageStorageService.saveUserImage(user.getId(), dto.getImage());
+        if (image != null && !image.isEmpty()) {
+            imageStorageService.saveUserImage(user.getId(), image);
             updatedFields.add("image");
         }
 

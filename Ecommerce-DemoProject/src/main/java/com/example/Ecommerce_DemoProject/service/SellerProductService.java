@@ -18,6 +18,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -136,7 +137,11 @@ public class SellerProductService {
     }
 
     @Transactional
-    public ProductVariationResponseDto addVariation(AddProductVariationRequestDto dto) {
+    public ProductVariationResponseDto addVariation(
+            AddProductVariationRequestDto dto,
+            MultipartFile primaryImage,
+            List<MultipartFile> secondaryImages
+    ) {
 
         User user = getLoggedInUser();
         Product product = productRepository.findById(dto.getProductId())
@@ -155,7 +160,7 @@ public class SellerProductService {
 
         String normalizedMetadata = metadataValidator.normalizeMetadata(metadataMap);
 
-        imageStorageService.validateImage(dto.getPrimaryImageName());
+        imageStorageService.validateImage(primaryImage);
 
         List<ProductVariation> existingVariations = productVariationRepository.findByProduct(product);
 
@@ -183,14 +188,14 @@ public class SellerProductService {
         imageStorageService.saveVariationPrimaryImage(
                 product.getId(),
                 savedVariation.getId(),
-                dto.getPrimaryImageName()
+                primaryImage
         );
 
-        if (dto.getSecondaryImages() != null) {
+        if (secondaryImages != null) {
             imageStorageService.replaceVariationSecondaryImages(
                     product.getId(),
                     savedVariation.getId(),
-                    dto.getSecondaryImages()
+                    secondaryImages
             );
         }
 
@@ -406,8 +411,12 @@ public class SellerProductService {
     }
 
     @Transactional
-    public ProductVariationResponseDto updateProductVariation(UUID variationId,
-                                                              UpdateProductVariationRequestDto dto) {
+    public ProductVariationResponseDto updateProductVariation(
+            UUID variationId,
+            UpdateProductVariationRequestDto dto,
+            MultipartFile primaryImage,
+            List<MultipartFile> secondaryImages
+    ) {
 
         User seller = getLoggedInUser();
 
@@ -466,20 +475,20 @@ public class SellerProductService {
             variation.setQuantityAvailable(dto.getQuantityAvailable());
         }
 
-        if (dto.getPrimaryImageName() != null && !dto.getPrimaryImageName().isEmpty()) {
-            imageStorageService.validateImage(dto.getPrimaryImageName());
+        if (primaryImage != null && !primaryImage.isEmpty()) {
+            imageStorageService.validateImage(primaryImage);
             imageStorageService.saveVariationPrimaryImage(
                     product.getId(),
                     variation.getId(),
-                    dto.getPrimaryImageName()
+                    primaryImage
             );
         }
 
-        if (dto.getSecondaryImages() != null) {
+        if (secondaryImages != null) {
             imageStorageService.replaceVariationSecondaryImages(
                     product.getId(),
                     variation.getId(),
-                    dto.getSecondaryImages()
+                    secondaryImages
             );
         }
 

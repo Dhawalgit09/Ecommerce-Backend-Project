@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -47,13 +48,14 @@ public class SellerController {
     @PreAuthorize("hasRole('SELLER')")
     @PatchMapping(value = "/update-profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiDataResponseDto> updateProfile(
-            @Valid @ModelAttribute UpdateSellerProfileRequestDto requestDto,
+            @Valid @RequestPart("data") UpdateSellerProfileRequestDto requestDto,
+            @RequestPart(value = "image", required = false) MultipartFile image,
             Authentication authentication
     ) {
 
         String email = authentication.getName();
 
-        List<String> updatedFields = sellerService.updateSellerProfile(email, requestDto);
+        List<String> updatedFields = sellerService.updateSellerProfile(email, requestDto, image);
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(

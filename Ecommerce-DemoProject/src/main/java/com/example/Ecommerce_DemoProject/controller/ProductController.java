@@ -11,9 +11,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -39,9 +41,12 @@ public class ProductController {
     @PreAuthorize("hasRole('SELLER')")
     @PostMapping(value = "/seller/add-variation", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiDataResponseDto> addVariation(
-            @Valid @ModelAttribute AddProductVariationRequestDto dto) {
+            @Valid @RequestPart("data") AddProductVariationRequestDto dto,
+            @RequestPart("primaryImageName") MultipartFile primaryImage,
+            @RequestPart(value = "secondaryImages", required = false) List<MultipartFile> secondaryImages) {
 
-        ProductVariationResponseDto response = sellerProductService.addVariation(dto);
+        ProductVariationResponseDto response =
+                sellerProductService.addVariation(dto, primaryImage, secondaryImages);
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto("Product Variation Added Successfully",response,200,LocalDateTime.now()));
@@ -139,10 +144,17 @@ public class ProductController {
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiDataResponseDto> updateVariation(
             @PathVariable UUID variationId,
-            @Valid @ModelAttribute UpdateProductVariationRequestDto dto) {
+            @Valid @RequestPart("data") UpdateProductVariationRequestDto dto,
+            @RequestPart(value = "primaryImageName", required = false) MultipartFile primaryImage,
+            @RequestPart(value = "secondaryImages", required = false) List<MultipartFile> secondaryImages) {
 
         ProductVariationResponseDto response =
-                sellerProductService.updateProductVariation(variationId, dto);
+                sellerProductService.updateProductVariation(
+                        variationId,
+                        dto,
+                        primaryImage,
+                        secondaryImages
+                );
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(

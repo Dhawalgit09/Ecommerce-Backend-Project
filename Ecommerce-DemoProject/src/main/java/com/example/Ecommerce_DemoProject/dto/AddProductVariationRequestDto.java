@@ -5,9 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -28,8 +25,4 @@ public class AddProductVariationRequestDto {
 
     @NotNull(message = "Metadata is required")
     private String metadata;
-
-    private MultipartFile primaryImageName;
-
-    private List<MultipartFile> secondaryImages;
 }
