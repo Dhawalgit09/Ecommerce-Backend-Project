@@ -8,6 +8,7 @@ import com.example.Ecommerce_DemoProject.service.SellerProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -36,9 +37,9 @@ public class ProductController {
     }
 
     @PreAuthorize("hasRole('SELLER')")
-    @PostMapping("/seller/add-variation")
+    @PostMapping(value = "/seller/add-variation", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiDataResponseDto> addVariation(
-            @Valid @RequestBody AddProductVariationRequestDto dto) {
+            @Valid @ModelAttribute AddProductVariationRequestDto dto) {
 
         ProductVariationResponseDto response = sellerProductService.addVariation(dto);
 
@@ -134,10 +135,11 @@ public class ProductController {
     }
 
     @PreAuthorize("hasRole('SELLER')")
-    @PutMapping("/seller/update-variation/{variationId}")
+    @PutMapping(value = "/seller/update-variation/{variationId}",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiDataResponseDto> updateVariation(
             @PathVariable UUID variationId,
-            @RequestBody UpdateProductVariationRequestDto dto) {
+            @Valid @ModelAttribute UpdateProductVariationRequestDto dto) {
 
         ProductVariationResponseDto response =
                 sellerProductService.updateProductVariation(variationId, dto);

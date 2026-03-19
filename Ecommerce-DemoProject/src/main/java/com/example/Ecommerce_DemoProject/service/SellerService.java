@@ -29,6 +29,7 @@ public class SellerService {
     private final AddressRepository addressRepository;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
     private final UserTokenRepository userTokenRepository;
+    private final ImageStorageService imageStorageService;
 
     @Transactional
     public SellerRegisterResponseDto registerSeller(SellerRegisterRequestDto request) {
@@ -125,7 +126,7 @@ public class SellerService {
         dto.setFirstName(user.getFirstName());
         dto.setLastName(user.getLastName());
         dto.setIsActive(user.isActive());
-        dto.setImage(user.getImage());
+        dto.setImage(imageStorageService.getUserImageUrl(user.getId()));
 
         dto.setCompanyName(seller.getCompanyName());
         dto.setCompanyContact(seller.getCompanyContact());
@@ -169,7 +170,7 @@ public class SellerService {
                 dto.getLastName() == null &&
                 dto.getCompanyName() == null &&
                 dto.getCompanyContact() == null &&
-                dto.getImage() == null) {
+                (dto.getImage() == null || dto.getImage().isEmpty())) {
 
             throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
         }
@@ -186,8 +187,8 @@ public class SellerService {
             updatedFields.add("lastName");
         }
 
-        if (dto.getImage() != null) {
-            user.setImage(dto.getImage());
+        if (dto.getImage() != null && !dto.getImage().isEmpty()) {
+            imageStorageService.saveUserImage(user.getId(), dto.getImage());
             updatedFields.add("image");
         }
 
@@ -286,4 +287,3 @@ public class SellerService {
         addressRepository.save(address);
     }
 }
-

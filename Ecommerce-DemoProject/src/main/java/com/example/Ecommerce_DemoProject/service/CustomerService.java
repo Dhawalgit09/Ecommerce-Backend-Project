@@ -31,6 +31,7 @@ public class CustomerService {
     private final AddressRepository addressRepository;
     private final UserTokenRepository userTokenRepository;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
+    private final ImageStorageService imageStorageService;
 
     public void registerCustomer(CustomerRegisterRequestDto request) {
 
@@ -177,7 +178,7 @@ public class CustomerService {
         dto.setLastName(user.getLastName());
         dto.setIsActive(user.isActive());
         dto.setContact(user.getPhoneNumber());
-        dto.setImage(user.getImage());
+        dto.setImage(imageStorageService.getUserImageUrl(user.getId()));
 
         List<Address> addresses = addressRepository.findByUser(user);
 
@@ -259,7 +260,7 @@ public class CustomerService {
 
         if (dto.getFirstName() == null &&
                 dto.getLastName() == null &&
-                dto.getImage() == null &&
+                (dto.getImage() == null || dto.getImage().isEmpty()) &&
                 dto.getContact() == null) {
 
             throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
@@ -277,8 +278,8 @@ public class CustomerService {
             updatedFields.add("lastName");
         }
 
-        if (dto.getImage() != null) {
-            user.setImage(dto.getImage());
+        if (dto.getImage() != null && !dto.getImage().isEmpty()) {
+            imageStorageService.saveUserImage(user.getId(), dto.getImage());
             updatedFields.add("image");
         }
 

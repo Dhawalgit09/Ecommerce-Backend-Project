@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -25,5 +26,5 @@ public class UpdateSellerProfileRequestDto {
     @Pattern(regexp = "^[6-9]\\d{9}$", message = "Company contact must be a valid phone number")
     private String companyContact;
 
-    private String image;
+    private MultipartFile image;
 }

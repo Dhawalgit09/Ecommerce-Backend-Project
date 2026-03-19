@@ -33,6 +33,7 @@ public class SellerProductService {
     private final EmailService emailService;
     private final MetadataValidator metadataValidator;
     private final ProductVariationRepository productVariationRepository;
+    private final ImageStorageService imageStorageService;
     private static final List<String> ALLOWED_SORT_FIELDS =
             List.of("id", "name", "brand");
 
@@ -45,12 +46,6 @@ public class SellerProductService {
 
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-    }
-
-    private void imageValidate(String image) {
-        if (!(image.endsWith(".jpg") || image.endsWith(".png") || image.endsWith(".jpeg"))) {
-            throw new InvalidRequestException("Invalid image format");
-        }
     }
 
     private ProductWithCategoryResponseDto mapToDto(Product product) {
@@ -76,7 +71,9 @@ public class SellerProductService {
         dto.setPrice(v.getPrice());
         dto.setQuantityAvailable(v.getQuantityAvailable());
         dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
-        dto.setPrimaryImageName(v.getPrimaryImageName());
+        dto.setPrimaryImageName(
+                imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
+        );
 
         return dto;
     }
@@ -158,7 +155,7 @@ public class SellerProductService {
 
         String normalizedMetadata = metadataValidator.normalizeMetadata(metadataMap);
 
-        imageValidate(dto.getPrimaryImageName());
+        imageStorageService.validateImage(dto.getPrimaryImageName());
 
         List<ProductVariation> existingVariations = productVariationRepository.findByProduct(product);
 
@@ -179,19 +176,34 @@ public class SellerProductService {
         variation.setQuantityAvailable(dto.getQuantityAvailable());
         variation.setPrice(dto.getPrice());
         variation.setMetadata(normalizedMetadata);
-        variation.setPrimaryImageName(dto.getPrimaryImageName());
         variation.setIsActive(true);
 
-        productVariationRepository.save(variation);
+        ProductVariation savedVariation = productVariationRepository.save(variation);
+
+        imageStorageService.saveVariationPrimaryImage(
+                product.getId(),
+                savedVariation.getId(),
+                dto.getPrimaryImageName()
+        );
+
+        if (dto.getSecondaryImages() != null) {
+            imageStorageService.replaceVariationSecondaryImages(
+                    product.getId(),
+                    savedVariation.getId(),
+                    dto.getSecondaryImages()
+            );
+        }
 
         ProductVariationResponseDto response = new ProductVariationResponseDto();
 
-        response.setId(variation.getId());
+        response.setId(savedVariation.getId());
         response.setProductId(product.getId());
-        response.setPrice(variation.getPrice());
-        response.setQuantityAvailable(variation.getQuantityAvailable());
-        response.setMetadata(metadataValidator.parseStoredMetadata(variation.getMetadata()));
-        response.setPrimaryImageName(variation.getPrimaryImageName());
+        response.setPrice(savedVariation.getPrice());
+        response.setQuantityAvailable(savedVariation.getQuantityAvailable());
+        response.setMetadata(metadataValidator.parseStoredMetadata(savedVariation.getMetadata()));
+        response.setPrimaryImageName(
+                imageStorageService.getVariationPrimaryImageUrl(product.getId(), savedVariation.getId())
+        );
 
         return response;
 
@@ -454,13 +466,21 @@ public class SellerProductService {
             variation.setQuantityAvailable(dto.getQuantityAvailable());
         }
 
-        if (dto.getPrimaryImageName() != null) {
-            imageValidate(dto.getPrimaryImageName());
-            variation.setPrimaryImageName(dto.getPrimaryImageName());
+        if (dto.getPrimaryImageName() != null && !dto.getPrimaryImageName().isEmpty()) {
+            imageStorageService.validateImage(dto.getPrimaryImageName());
+            imageStorageService.saveVariationPrimaryImage(
+                    product.getId(),
+                    variation.getId(),
+                    dto.getPrimaryImageName()
+            );
         }
 
         if (dto.getSecondaryImages() != null) {
-            variation.setSecondaryImages(dto.getSecondaryImages());
+            imageStorageService.replaceVariationSecondaryImages(
+                    product.getId(),
+                    variation.getId(),
+                    dto.getSecondaryImages()
+            );
         }
 
         if (dto.getIsActive() != null) {

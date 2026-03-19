@@ -21,9 +21,17 @@ public class MetadataValidator {
     private final ObjectMapper objectMapper;
 
 
+    public Map<String, String> validate(Product product, String metadata) {
+        return validateParsedMetadata(product, parseJsonMetadata(metadata));
+    }
+
     public Map<String, String> validate(Product product, Map<String, Object> metadata) {
 
         Map<String, String> metadataMap = convertRawMetadataMap(metadata);
+        return validateParsedMetadata(product, metadataMap);
+    }
+
+    private Map<String, String> validateParsedMetadata(Product product, Map<String, String> metadataMap) {
 
         if (metadataMap.isEmpty()) {
             throw new InvalidRequestException("Metadata must contain at least one field");

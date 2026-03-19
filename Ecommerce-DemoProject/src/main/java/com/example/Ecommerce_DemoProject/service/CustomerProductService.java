@@ -31,6 +31,7 @@ public class CustomerProductService {
     private final ProductVariationRepository productVariationRepository;
     private final CategoryRepository categoryRepository;
     private final MetadataValidator metadataValidator;
+    private final ImageStorageService imageStorageService;
 
     private ProductVariationResponseDto mapVariationToDto(ProductVariation v) {
 
@@ -41,7 +42,9 @@ public class CustomerProductService {
         dto.setPrice(v.getPrice());
         dto.setQuantityAvailable(v.getQuantityAvailable());
         dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
-        dto.setPrimaryImageName(v.getPrimaryImageName());
+        dto.setPrimaryImageName(
+                imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
+        );
 
         return dto;
     }

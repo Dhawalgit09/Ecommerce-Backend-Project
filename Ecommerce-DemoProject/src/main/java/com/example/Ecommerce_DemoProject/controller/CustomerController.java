@@ -5,6 +5,7 @@ import com.example.Ecommerce_DemoProject.service.CustomerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -84,9 +85,9 @@ public class CustomerController {
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
-    @PatchMapping("/update-profile")
+    @PatchMapping(value = "/update-profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiDataResponseDto> updateCustomerProfile(
-            @Valid @RequestBody UpdateCustomerProfileRequestDto requestDto,
+            @Valid @ModelAttribute UpdateCustomerProfileRequestDto requestDto,
             Authentication authentication
     ) {
 
