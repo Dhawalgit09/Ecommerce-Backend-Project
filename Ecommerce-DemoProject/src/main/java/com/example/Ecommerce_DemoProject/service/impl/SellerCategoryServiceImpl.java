@@ -1,8 +1,8 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
-import com.example.Ecommerce_DemoProject.dto.ApiDataResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CategoryFieldDto;
-import com.example.Ecommerce_DemoProject.dto.MetadataFieldResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
+import com.example.Ecommerce_DemoProject.dto.category.CategoryFieldDto;
+import com.example.Ecommerce_DemoProject.dto.category.MetadataFieldResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.CategoryMetadataFieldValues;
 import com.example.Ecommerce_DemoProject.repository.CategoryRepository;

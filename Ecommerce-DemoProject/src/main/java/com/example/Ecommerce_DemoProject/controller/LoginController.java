@@ -1,7 +1,7 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.LoginRequestDto;
-import com.example.Ecommerce_DemoProject.dto.LoginResponseDto;
+import com.example.Ecommerce_DemoProject.dto.auth.LoginRequestDto;
+import com.example.Ecommerce_DemoProject.dto.auth.LoginResponseDto;
 import com.example.Ecommerce_DemoProject.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

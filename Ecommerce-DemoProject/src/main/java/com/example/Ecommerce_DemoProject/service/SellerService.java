@@ -1,11 +1,11 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.AddressUpdateRequestDto;
-import com.example.Ecommerce_DemoProject.dto.SellerProfileResponseDto;
-import com.example.Ecommerce_DemoProject.dto.SellerRegisterRequestDto;
-import com.example.Ecommerce_DemoProject.dto.SellerRegisterResponseDto;
-import com.example.Ecommerce_DemoProject.dto.UpdatePasswordDto;
-import com.example.Ecommerce_DemoProject.dto.UpdateSellerProfileRequestDto;
+import com.example.Ecommerce_DemoProject.dto.address.AddressUpdateRequestDto;
+import com.example.Ecommerce_DemoProject.dto.seller.SellerProfileResponseDto;
+import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterRequestDto;
+import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterResponseDto;
+import com.example.Ecommerce_DemoProject.dto.auth.UpdatePasswordDto;
+import com.example.Ecommerce_DemoProject.dto.seller.UpdateSellerProfileRequestDto;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.multipart.MultipartFile;
 

@@ -1,8 +1,8 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
-import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.admin.AdminCustomerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.admin.AdminSellerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.service.AdminService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;

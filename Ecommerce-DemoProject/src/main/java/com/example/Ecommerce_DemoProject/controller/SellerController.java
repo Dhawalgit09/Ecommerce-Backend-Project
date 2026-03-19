@@ -1,6 +1,13 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.dto.address.AddressUpdateRequestDto;
+import com.example.Ecommerce_DemoProject.dto.auth.UpdatePasswordDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.seller.SellerProfileResponseDto;
+import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterRequestDto;
+import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterResponseDto;
+import com.example.Ecommerce_DemoProject.dto.seller.UpdateSellerProfileRequestDto;
 import com.example.Ecommerce_DemoProject.service.SellerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

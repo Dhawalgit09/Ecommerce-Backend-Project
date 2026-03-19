@@ -1,12 +1,12 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.AddProductRequestDto;
-import com.example.Ecommerce_DemoProject.dto.AddProductVariationRequestDto;
-import com.example.Ecommerce_DemoProject.dto.ProductResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ProductVariationResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ProductWithCategoryResponseDto;
-import com.example.Ecommerce_DemoProject.dto.UpdateProductRequestDto;
-import com.example.Ecommerce_DemoProject.dto.UpdateProductVariationRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.AddProductRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.AddProductVariationRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductVariationResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductWithCategoryResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.UpdateProductRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.UpdateProductVariationRequestDto;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 

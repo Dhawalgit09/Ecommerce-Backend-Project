@@ -1,6 +1,15 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.AddProductRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.AddProductVariationRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.CustomerProductViewResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductVariationResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductWithCategoryResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.UpdateProductRequestDto;
+import com.example.Ecommerce_DemoProject.dto.product.UpdateProductVariationRequestDto;
 import com.example.Ecommerce_DemoProject.service.AdminProductService;
 import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.CustomerProductService;

@@ -1,7 +1,7 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
-import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
-import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.admin.AdminCustomerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.admin.AdminSellerResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Customer;
 import com.example.Ecommerce_DemoProject.entity.Seller;
 import com.example.Ecommerce_DemoProject.entity.User;

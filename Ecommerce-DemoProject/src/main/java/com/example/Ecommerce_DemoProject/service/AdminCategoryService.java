@@ -1,11 +1,11 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.AddCategoryMetadataFieldValuesDto;
-import com.example.Ecommerce_DemoProject.dto.ApiDataResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CategoryResponseDto;
-import com.example.Ecommerce_DemoProject.dto.CreateCategoryDto;
-import com.example.Ecommerce_DemoProject.dto.MetadataFieldCreateRequestDto;
-import com.example.Ecommerce_DemoProject.dto.UpdateCategoryDto;
+import com.example.Ecommerce_DemoProject.dto.category.AddCategoryMetadataFieldValuesDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
+import com.example.Ecommerce_DemoProject.dto.category.CategoryResponseDto;
+import com.example.Ecommerce_DemoProject.dto.category.CreateCategoryDto;
+import com.example.Ecommerce_DemoProject.dto.category.MetadataFieldCreateRequestDto;
+import com.example.Ecommerce_DemoProject.dto.category.UpdateCategoryDto;
 import org.springframework.data.domain.Page;
 
 import java.util.UUID;

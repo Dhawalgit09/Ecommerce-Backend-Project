@@ -1,6 +1,6 @@
 package com.example.Ecommerce_DemoProject.controller;
 
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.exception.TokenAlreadyLoggedOutException;
 import com.example.Ecommerce_DemoProject.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;

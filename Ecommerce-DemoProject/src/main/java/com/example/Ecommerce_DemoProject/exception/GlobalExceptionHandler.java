@@ -1,7 +1,7 @@
 package com.example.Ecommerce_DemoProject.exception;
 
-import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ErrorResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ErrorResponseDto;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;

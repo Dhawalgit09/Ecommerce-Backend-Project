@@ -1,7 +1,7 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
-import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.admin.AdminCustomerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.admin.AdminSellerResponseDto;
 import org.springframework.data.domain.Page;
 
 import java.util.UUID;

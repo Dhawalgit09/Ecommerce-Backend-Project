@@ -1,6 +1,10 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
-import com.example.Ecommerce_DemoProject.dto.*;
+import com.example.Ecommerce_DemoProject.dto.category.CategoryFilterResponseDto;
+import com.example.Ecommerce_DemoProject.dto.category.CustomerCategoryResponseDto;
+import com.example.Ecommerce_DemoProject.dto.category.MetadataFieldResponseDto;
+import com.example.Ecommerce_DemoProject.dto.category.PriceRangeDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.CategoryMetadataFieldValues;
 import com.example.Ecommerce_DemoProject.exception.CategoryNotFoundException;

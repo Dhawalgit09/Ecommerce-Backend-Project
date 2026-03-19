@@ -1,7 +1,7 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
-import com.example.Ecommerce_DemoProject.dto.CustomerProductListResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ProductVariationResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.CustomerProductListResponseDto;
+import com.example.Ecommerce_DemoProject.dto.product.ProductVariationResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.entity.ProductVariation;
