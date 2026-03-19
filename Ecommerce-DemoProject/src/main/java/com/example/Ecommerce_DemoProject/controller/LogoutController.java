@@ -4,7 +4,6 @@ import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.exception.TokenAlreadyLoggedOutException;
 import com.example.Ecommerce_DemoProject.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,10 +13,13 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/logout")
-@RequiredArgsConstructor
 public class LogoutController {
 
     private final AuthService authService;
+
+    public LogoutController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping("/customer")
     public ResponseEntity<ApiResponseDto> logoutCustomer(HttpServletRequest request) {

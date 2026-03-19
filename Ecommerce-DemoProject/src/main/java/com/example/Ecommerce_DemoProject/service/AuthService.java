@@ -1,212 +1,25 @@
 package com.example.Ecommerce_DemoProject.service;
 
-import com.example.Ecommerce_DemoProject.dto.*;
-import com.example.Ecommerce_DemoProject.entity.BlacklistedToken;
-import com.example.Ecommerce_DemoProject.entity.User;
-import com.example.Ecommerce_DemoProject.entity.UserToken;
-import com.example.Ecommerce_DemoProject.enums.TokenType;
-import com.example.Ecommerce_DemoProject.exception.*;
-import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
-import com.example.Ecommerce_DemoProject.repository.TokenRepository;
-import com.example.Ecommerce_DemoProject.repository.UserRepository;
-import com.example.Ecommerce_DemoProject.repository.UserTokenRepository;
-import com.example.Ecommerce_DemoProject.security.JwtUtil;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.example.Ecommerce_DemoProject.dto.ForgotPasswordRequestDto;
+import com.example.Ecommerce_DemoProject.dto.LoginRequestDto;
+import com.example.Ecommerce_DemoProject.dto.LoginResponseDto;
+import com.example.Ecommerce_DemoProject.dto.RefreshTokenRequestDto;
+import com.example.Ecommerce_DemoProject.dto.ResetPasswordRequestDto;
+import com.example.Ecommerce_DemoProject.exception.TokenAlreadyLoggedOutException;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
+public interface AuthService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional(noRollbackFor = InvalidPasswordException.class)
-public class AuthService {
+    LoginResponseDto loginCustomer(LoginRequestDto request);
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil;
-    private final BlacklistedTokenRepository blacklistedTokenRepository;
-    private final UserTokenRepository userTokenRepository;
-    private final TokenRepository tokenRepository;
-    private final EmailService emailService;
+    LoginResponseDto loginSeller(LoginRequestDto request);
 
-    public LoginResponseDto loginCustomer(LoginRequestDto request) {
-        return login(request, "ROLE_CUSTOMER");
-    }
+    LoginResponseDto loginAdmin(LoginRequestDto request);
 
-    public LoginResponseDto loginSeller(LoginRequestDto request) {
-        return login(request, "ROLE_SELLER");
-    }
+    LoginResponseDto refreshToken(RefreshTokenRequestDto request);
 
-    public LoginResponseDto loginAdmin(LoginRequestDto request) {
-        return login(request, "ROLE_ADMIN");
-    }
+    void logout(String token) throws TokenAlreadyLoggedOutException;
 
-    private LoginResponseDto login(LoginRequestDto request, String expectedRole) {
+    void generateResetToken(ForgotPasswordRequestDto requestDto);
 
-        User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
-                .orElseThrow(() -> new InvalidEmailException("Email does not exist"));
-
-        boolean hasRole = user.getRoles().stream()
-                .anyMatch(role -> role.getAuthority().equals(expectedRole));
-
-        if (!hasRole) {
-            throw new UnauthorizedRoleException("User does not have permission for this login");
-        }
-
-        if (!user.isActive()) {
-            throw new AccountNotActivatedException("Account is not activated");
-        }
-
-        if (user.isLocked()) {
-            throw new AccountLockedException("Account is locked");
-        }
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-
-            int attempts = user.getInvalidAttemptCount() + 1;
-            user.setInvalidAttemptCount(attempts);
-
-            if (attempts >= 3) {
-                user.setLocked(true);
-                user.setInvalidAttemptCount(0);
-            }
-
-            userRepository.save(user);
-
-            throw new InvalidPasswordException("Invalid_password" + "    " + "Invalid attempt counts :" + "  " + attempts);
-        }
-
-        user.setInvalidAttemptCount(0);
-        userRepository.save(user);
-
-        String accessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
-        String refreshToken = jwtUtil.generateRefreshToken(user.getEmail());
-        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
-        UserToken token = new UserToken();
-        token.setToken(refreshToken);
-        token.setUser(user);
-        token.setExpiryDate(LocalDateTime.now().plusHours(24));
-        token.setTokenType(TokenType.REFRESH);
-        userTokenRepository.save(token);
-
-        return new LoginResponseDto(accessToken,refreshToken);
-    }
-
-    public LoginResponseDto refreshToken(RefreshTokenRequestDto request) {
-
-        if (!jwtUtil.validateToken(request.getRefreshToken())) {
-            throw new InvalidRefreshToken("Invalid refresh token");
-        }
-
-        String email = jwtUtil.extractEmail(request.getRefreshToken());
-
-        User user = userRepository.findByEmailAndIsDeletedFalse(email)
-                .orElseThrow(() -> new InvalidEmailException("User not found"));
-
-        String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
-
-        return new LoginResponseDto(newAccessToken, request.getRefreshToken());
-    }
-
-
-    public void logout(String token) throws TokenAlreadyLoggedOutException {
-
-        if (token == null || !token.startsWith("Bearer ")) {
-            throw new InvalidTokenException("Authorization token missing");
-        }
-
-        token = token.substring(7);
-
-        if (blacklistedTokenRepository.existsByToken(token)) {
-            throw new TokenAlreadyLoggedOutException("Token already logged out");
-        }
-
-        BlacklistedToken blacklistedToken = BlacklistedToken.builder()
-                .token(token)
-                .blacklistedAt(LocalDateTime.now())
-                .build();
-
-        blacklistedTokenRepository.save(blacklistedToken);
-
-        String email = jwtUtil.extractEmail(token);
-
-        User user = userRepository.findByEmailAndIsDeletedFalse(email)
-                .orElseThrow(() -> new InvalidEmailException("User not found"));
-
-        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
-    }
-
-    public void generateResetToken(ForgotPasswordRequestDto requestDto) {
-
-        User user = userRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() ->
-                        new EmailNotExistsException("User with this email does not exist"));
-
-        if (!user.isActive()) {
-            throw new AccountNotActivatedException("Account is not activated");
-        }
-
-        // 3️⃣ Delete previous reset tokens
-        userTokenRepository.deleteByUserAndTokenType(user, TokenType.RESET);
-
-        // 4️⃣ Generate token
-        String token = UUID.randomUUID().toString();
-
-        // 5️⃣ Save token
-        UserToken userToken = new UserToken();
-        userToken.setToken(token);
-        userToken.setTokenType(TokenType.RESET);
-        userToken.setUser(user);
-        userToken.setExpiryDate(LocalDateTime.now().plusMinutes(15));
-        userToken.setUsed(false);
-
-        userTokenRepository.save(userToken);
-
-        emailService.sendForgotPasswordEmail(user.getEmail(), token);
-
-    }
-
-    public void resetPassword(ResetPasswordRequestDto requestDto) {
-
-        if(!requestDto.getPassword().equals(requestDto.getConfirmPassword())){
-            throw new PasswordMismatchException();
-        }
-
-        UserToken userToken = userTokenRepository.findByToken(requestDto.getToken());
-        if (userToken == null) {
-            throw new InvalidTokenException("Invalid reset password token");
-        }
-        if(userToken.getTokenType() != TokenType.RESET){
-            throw new InvalidTokenException("Invalid token type");
-        }
-
-        if(userToken.isUsed()){
-            throw new InvalidTokenException("Token already used");
-        }
-
-        if(userToken.getExpiryDate().isBefore(LocalDateTime.now())){
-
-            userTokenRepository.delete(userToken);
-
-            throw new TokenExpiredException("Reset password token has expired");
-        }
-
-        User user = userToken.getUser();
-
-        user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
-
-        user.setInvalidAttemptCount(0);
-        user.setLocked(false);
-
-        userRepository.save(user);
-
-        userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
-
-        userTokenRepository.delete(userToken);
-
-        emailService.sendPasswordResetSuccessEmail(user.getEmail());
-    }
+    void resetPassword(ResetPasswordRequestDto requestDto);
 }

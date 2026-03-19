@@ -1,89 +1,13 @@
 package com.example.Ecommerce_DemoProject.service;
 
 import com.example.Ecommerce_DemoProject.dto.CustomerProductListResponseDto;
-import com.example.Ecommerce_DemoProject.dto.ProductVariationResponseDto;
-import com.example.Ecommerce_DemoProject.entity.Category;
-import com.example.Ecommerce_DemoProject.entity.Product;
-import com.example.Ecommerce_DemoProject.entity.ProductVariation;
-import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
-import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
-import com.example.Ecommerce_DemoProject.repository.ProductRepository;
-import com.example.Ecommerce_DemoProject.repository.ProductVariationRepository;
-import com.example.Ecommerce_DemoProject.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Service
-@RequiredArgsConstructor
-public class AdminProductService {
+public interface AdminProductService {
 
-    private final ProductRepository productRepository;
-    private final ProductVariationRepository productVariationRepository;
-    private final CategoryRepository categoryRepository;
-    private final UserRepository userRepository;
-    private final EmailService emailService;
-    private final MetadataValidator metadataValidator;
-    private final ImageStorageService imageStorageService;
-
-    private ProductVariationResponseDto mapVariation(ProductVariation v) {
-        ProductVariationResponseDto dto = new ProductVariationResponseDto();
-
-        dto.setId(v.getId());
-        dto.setProductId(v.getProduct().getId());
-        dto.setPrice(v.getPrice());
-        dto.setQuantityAvailable(v.getQuantityAvailable());
-        dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
-        dto.setPrimaryImageName(
-                imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
-        );
-
-        return dto;
-    }
-
-    private List<Category> getLeafCategories(Category category) {
-        if (category.getChildren() == null || category.getChildren().isEmpty()) {
-            return List.of(category);
-        }
-
-        List<Category> result = new ArrayList<>();
-        for (Category child : category.getChildren()) {
-            result.addAll(getLeafCategories(child));
-        }
-        return result;
-    }
-
-    private CustomerProductListResponseDto mapProduct(Product product) {
-
-        List<ProductVariation> variations =
-                productVariationRepository.findByProduct(product);
-
-        CustomerProductListResponseDto dto = new CustomerProductListResponseDto();
-
-        dto.setProductId(product.getId());
-        dto.setName(product.getName());
-        dto.setBrand(product.getBrand());
-        dto.setCategoryName(
-                product.getCategory() != null ? product.getCategory().getName() : null
-        );
-
-        dto.setVariations(
-                variations.stream().map(this::mapVariation).toList()
-        );
-
-        return dto;
-    }
-
-    @Transactional(readOnly = true)
-    public List<CustomerProductListResponseDto> viewAllProducts(
+    List<CustomerProductListResponseDto> viewAllProducts(
             int max,
             int offset,
             String sort,
@@ -91,120 +15,7 @@ public class AdminProductService {
             UUID categoryId,
             UUID productId,
             UUID sellerId
-    ) {
+    );
 
-        if (max <= 0) throw new InvalidRequestException("Max must be > 0");
-        if (offset < 0) throw new InvalidRequestException("Offset cannot be negative");
-
-        if (sort == null || sort.isBlank()) sort = "id";
-
-        List<String> allowedSort = List.of("id", "name", "brand");
-        if (!allowedSort.contains(sort)) {
-            throw new InvalidRequestException("Invalid sort field");
-        }
-
-        if (order == null || (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))) {
-            throw new InvalidRequestException("Order must be asc or desc");
-        }
-
-        Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
-
-        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
-
-        Page<Product> productPage;
-
-        if (sellerId != null) {
-            boolean exists = userRepository.existsById(sellerId);
-
-            if (!exists) {
-                throw new InvalidRequestException("Seller not found with id: " + sellerId);
-            }
-        }
-
-        if (productId != null) {
-            Product product = productRepository.findById(productId)
-                    .orElseThrow(() -> new InvalidRequestException("Product not found"));
-
-            if (sellerId != null &&
-                    (product.getSeller() == null ||
-                            !product.getSeller().getId().equals(sellerId))) {
-
-                throw new InvalidRequestException("Product does not belong to given seller");
-            }
-
-            return List.of(mapProduct(product));
-        }
-
-        if (categoryId != null) {
-            Category category = categoryRepository.findById(categoryId)
-                    .orElseThrow(() -> new InvalidRequestException("Category not found"));
-
-            List<UUID> categoryIds = getLeafCategories(category)
-                    .stream().map(Category::getId).toList();
-
-            if (sellerId != null) {
-                productPage = productRepository
-                        .findBySellerIdAndCategoryIdIn(sellerId, categoryIds, pageable);
-            } else {
-                productPage = productRepository
-                        .findByCategoryIdIn(categoryIds, pageable);
-            }
-        }
-        else if (sellerId != null) {
-            productPage = productRepository.findBySellerId(sellerId, pageable);
-        }
-        else {
-            productPage = productRepository.findAll(pageable);
-        }
-
-        return productPage.getContent()
-                .stream()
-                .map(this::mapProduct)
-                .toList();
-    }
-
-    @Transactional
-    public void activateDeactivateProduct(UUID productId, boolean active) {
-
-        if (productId == null) {
-            throw new InvalidRequestException("Product ID cannot be null");
-        }
-
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new InvalidRequestException("Product not found with id: " + productId));
-
-        if (Boolean.TRUE.equals(product.getIsActive()) == active) {
-            throw new InvalidRequestException(
-                    active ? "Product is already active" : "Product is already inactive"
-            );
-        }
-
-        if (active) {
-            List<ProductVariation> variations =
-                    productVariationRepository.findByProduct(product);
-
-            boolean hasActiveVariation = variations.stream()
-                    .anyMatch(v -> Boolean.TRUE.equals(v.getIsActive()));
-
-            if (!hasActiveVariation) {
-                throw new InvalidRequestException(
-                        "Cannot activate product without at least one active variation"
-                );
-            }
-        }
-
-        product.setIsActive(active);
-        productRepository.save(product);
-
-        String email = product.getSeller().getEmail();
-
-        if (active) {
-            emailService.sendProductActivatedEmail(email, product.getName());
-        } else {
-            emailService.sendProductDeactivatedEmail(email, product.getName());
-        }
-
-    }
-
+    void activateDeactivateProduct(UUID productId, boolean active);
 }

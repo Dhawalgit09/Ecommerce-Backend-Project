@@ -4,7 +4,6 @@ import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.SellerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +18,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/seller")
-@RequiredArgsConstructor
 public class SellerController {
 
     private final SellerService sellerService;
+
+    public SellerController(SellerService sellerService) {
+        this.sellerService = sellerService;
+    }
 
     @PostMapping("/register")
     public ResponseEntity<SellerRegisterResponseDto> registerSeller(

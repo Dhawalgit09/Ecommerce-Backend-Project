@@ -3,7 +3,6 @@ package com.example.Ecommerce_DemoProject.controller;
 import com.example.Ecommerce_DemoProject.dto.*;
 import com.example.Ecommerce_DemoProject.service.AuthService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,10 +10,13 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/auth")
-@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping("/refresh-token")
     public ResponseEntity<LoginResponseDto> refreshToken(

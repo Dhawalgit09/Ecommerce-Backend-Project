@@ -4,7 +4,6 @@ import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.service.AdminService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,11 +14,14 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/admin")
 public class AdminController {
 
     private final AdminService adminService;
+
+    public AdminController(AdminService adminService) {
+        this.adminService = adminService;
+    }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/customers")

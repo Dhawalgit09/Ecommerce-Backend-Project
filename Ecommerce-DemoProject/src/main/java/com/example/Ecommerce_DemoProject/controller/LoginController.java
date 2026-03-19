@@ -4,16 +4,18 @@ import com.example.Ecommerce_DemoProject.dto.LoginRequestDto;
 import com.example.Ecommerce_DemoProject.dto.LoginResponseDto;
 import com.example.Ecommerce_DemoProject.service.AuthService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/login")
-@RequiredArgsConstructor
 public class LoginController {
 
     private final AuthService loginService;
+
+    public LoginController(AuthService loginService) {
+        this.loginService = loginService;
+    }
 
     @PostMapping("/customer")
     public ResponseEntity<LoginResponseDto> customerLogin(

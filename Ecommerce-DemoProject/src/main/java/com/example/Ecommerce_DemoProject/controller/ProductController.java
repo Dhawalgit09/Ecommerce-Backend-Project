@@ -6,7 +6,6 @@ import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.CustomerProductService;
 import com.example.Ecommerce_DemoProject.service.SellerProductService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +19,21 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/product")
-@RequiredArgsConstructor
 public class ProductController {
 
     private final SellerProductService sellerProductService;
     private final CustomerProductService customerProductService;
     private final AdminProductService adminProductService;
+
+    public ProductController(
+            SellerProductService sellerProductService,
+            CustomerProductService customerProductService,
+            AdminProductService adminProductService
+    ) {
+        this.sellerProductService = sellerProductService;
+        this.customerProductService = customerProductService;
+        this.adminProductService = adminProductService;
+    }
 
     @PreAuthorize("hasRole('SELLER')")
     @PostMapping("/seller/add-product")

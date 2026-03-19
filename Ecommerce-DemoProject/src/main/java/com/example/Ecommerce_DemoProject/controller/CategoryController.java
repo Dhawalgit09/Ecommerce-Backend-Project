@@ -5,7 +5,6 @@ import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
 import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.SellerCategoryService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,12 +15,21 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/category")
-@RequiredArgsConstructor
 public class CategoryController {
 
     private final AdminCategoryService adminCategoryService;
     private final SellerCategoryService sellerCategoryService;
     private final CustomerCategoryService customerCategoryService;
+
+    public CategoryController(
+            AdminCategoryService adminCategoryService,
+            SellerCategoryService sellerCategoryService,
+            CustomerCategoryService customerCategoryService
+    ) {
+        this.adminCategoryService = adminCategoryService;
+        this.sellerCategoryService = sellerCategoryService;
+        this.customerCategoryService = customerCategoryService;
+    }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/add-metadata-field")

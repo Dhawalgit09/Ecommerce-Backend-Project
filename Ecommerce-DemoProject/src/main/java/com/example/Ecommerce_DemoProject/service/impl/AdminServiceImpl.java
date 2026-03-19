@@ -1,0 +1,242 @@
+package com.example.Ecommerce_DemoProject.service.impl;
+
+import com.example.Ecommerce_DemoProject.dto.AdminCustomerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.AdminSellerResponseDto;
+import com.example.Ecommerce_DemoProject.entity.Customer;
+import com.example.Ecommerce_DemoProject.entity.Seller;
+import com.example.Ecommerce_DemoProject.entity.User;
+import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.repository.AddressRepository;
+import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
+import com.example.Ecommerce_DemoProject.repository.SellerRepository;
+import com.example.Ecommerce_DemoProject.repository.UserRepository;
+import com.example.Ecommerce_DemoProject.service.AdminService;
+import com.example.Ecommerce_DemoProject.service.EmailService;
+import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+public class AdminServiceImpl implements AdminService {
+
+    private final CustomerRepository customerRepository;
+    private final SellerRepository sellerRepository;
+    private final UserRepository userRepository;
+    private final EmailService emailService;
+    private final AddressRepository addressRepository;
+
+    public AdminServiceImpl(
+            CustomerRepository customerRepository,
+            SellerRepository sellerRepository,
+            UserRepository userRepository,
+            EmailService emailService,
+            AddressRepository addressRepository
+    ) {
+        this.customerRepository = customerRepository;
+        this.sellerRepository = sellerRepository;
+        this.userRepository = userRepository;
+        this.emailService = emailService;
+        this.addressRepository = addressRepository;
+    }
+
+    private AdminCustomerResponseDto convertCustomerToDto(Customer customer) {
+
+        AdminCustomerResponseDto dto = new AdminCustomerResponseDto();
+
+        dto.setId(customer.getUser().getId());
+
+        dto.setEmail(customer.getUser().getEmail());
+
+        dto.setActive(customer.getUser().isActive());
+
+        String fullName =
+                customer.getUser().getFirstName() + " " +
+                        customer.getUser().getLastName();
+
+        dto.setFullName(fullName);
+
+        return dto;
+    }
+
+    private AdminSellerResponseDto convertSellerToDto(Seller seller) {
+
+        AdminSellerResponseDto dto = new AdminSellerResponseDto();
+
+        dto.setId(seller.getUser().getId());
+
+        dto.setEmail(seller.getUser().getEmail());
+
+        dto.setActive(seller.getUser().isActive());
+
+        String fullName =
+                seller.getUser().getFirstName() + " " +
+                        seller.getUser().getLastName();
+
+        dto.setFullName(fullName);
+
+        dto.setCompanyName(seller.getCompanyName());
+
+        addressRepository.findFirstByUser(seller.getUser())
+                .ifPresent(address -> {
+
+                    String fullAddress =
+                            address.getAddressLine() + ", " +
+                                    address.getCity() + ", " +
+                                    address.getState() + ", " +
+                                    address.getCountry() + " - " +
+                                    address.getZipCode();
+
+                    dto.setCompanyAddress(fullAddress);
+
+                });
+
+        dto.setCompanyContact(seller.getCompanyContact());
+
+        return dto;
+    }
+
+    @Override
+    public Page<AdminCustomerResponseDto> getAllCustomers(int pageSize, int pageOffset, String sort, String email) {
+
+        Pageable pageable = PageRequest.of(pageOffset, pageSize, Sort.by(Sort.Direction.ASC,sort));
+
+        Page<Customer> customers;
+
+        if (email != null && !email.isBlank()) {
+
+            customers = customerRepository
+                    .findByUserEmailContainingIgnoreCase(email, pageable);
+
+        } else {
+            customers = customerRepository.findAll(pageable);
+        }
+        return customers.map(this::convertCustomerToDto);
+    }
+
+
+    @Override
+    public Page<AdminSellerResponseDto> getAllSellers(int pageSize, int pageOffset, String sort, String email) {
+
+        Pageable pageable = PageRequest.of(pageOffset, pageSize, Sort.by(Sort.Direction.ASC,sort));
+
+        Page<Seller> sellers;
+
+        if (email != null && !email.isBlank()) {
+
+            sellers = sellerRepository
+                    .findByUserEmailContainingIgnoreCase(email, pageable);
+
+        } else {
+
+            sellers = sellerRepository.findAll(pageable);
+        }
+
+        return sellers.map(this::convertSellerToDto);
+    }
+
+    @Override
+    public void activateCustomer(UUID customerId) {
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() ->
+                        new CustomerNotFoundException(
+                                "Customer not found with id: " + customerId
+                        )
+                );
+
+        User user = customer.getUser();
+
+        if (user.isDeleted()) {
+            throw new CustomerNotFoundException("Customer account does not exist");
+        }
+
+        if (user.isActive()) {
+            throw new CustomerAlreadyActiveException("Customer account is already active");
+        }
+
+        user.setActive(true);
+
+        userRepository.save(user);
+
+        emailService.sendCustomerActivationEmail(user.getEmail());
+    }
+
+    @Override
+    @Transactional
+    public void deactivateCustomer(UUID customerId) {
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() ->
+                        new CustomerNotFoundException("Customer not found"));
+
+        User user = customer.getUser();
+
+        if (!user.isActive()) {
+            return;
+        }
+
+        if (user.isDeleted()) {
+            throw new CustomerAlreadyDeletedException("Customer account already deleted");
+        }
+
+        user.setActive(false);
+
+        userRepository.save(user);
+
+        emailService.sendCustomerDeactivationEmail(user.getEmail());
+    }
+
+    @Override
+    @Transactional
+    public void activateSeller(UUID sellerId) {
+
+        Seller seller = sellerRepository.findById(sellerId)
+                .orElseThrow(() -> new SellerNotFoundException("Seller not found with id: " + sellerId));
+
+        User user = seller.getUser();
+
+        if (user.isDeleted()) {
+            throw new SellerNotFoundException("Seller account does not exist");
+        }
+
+        if (user.isActive()) {
+            throw new SellerAlreadyActiveException("Seller account is already active");
+        }
+
+        user.setActive(true);
+
+        userRepository.save(user);
+
+        emailService.sendSellerActivationEmail(user.getEmail());
+    }
+
+    @Override
+    @Transactional
+    public void deactivateSeller(UUID sellerId) {
+
+        Seller seller = sellerRepository.findById(sellerId)
+                .orElseThrow(() ->
+                        new SellerNotFoundException("Seller not found"));
+
+        User user = seller.getUser();
+
+        if (!user.isActive()) {
+            return;
+        }
+
+        if (user.isDeleted()) {
+            throw new SellerAlreadyDeletedException("Seller account already deleted");
+        }
+
+        user.setActive(false);
+
+        userRepository.save(user);
+
+        emailService.sendSellerDeactivationEmail(user.getEmail());
+    }
+}
