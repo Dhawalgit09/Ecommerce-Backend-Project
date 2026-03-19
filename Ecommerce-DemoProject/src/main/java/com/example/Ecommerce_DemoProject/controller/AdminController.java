@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.controller;
 import com.example.Ecommerce_DemoProject.dto.admin.AdminCustomerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.admin.AdminSellerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.AdminService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -18,9 +19,11 @@ import java.util.UUID;
 public class AdminController {
 
     private final AdminService adminService;
+    private final MessageResolver messageResolver;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, MessageResolver messageResolver) {
         this.adminService = adminService;
+        this.messageResolver = messageResolver;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -60,7 +63,7 @@ public class AdminController {
         adminService.activateCustomer(customerId);
 
         ApiResponseDto response = new ApiResponseDto(
-                "Customer account activated successfully",
+                messageResolver.getMessage("success.admin.customer.activate"),
                 HttpStatus.OK.value(),
                 LocalDateTime.now()
         );
@@ -76,7 +79,7 @@ public class AdminController {
         adminService.deactivateCustomer(customerId);
 
         ApiResponseDto response = new ApiResponseDto(
-                "Customer account deactivated successfully",
+                messageResolver.getMessage("success.admin.customer.deactivate"),
                 HttpStatus.OK.value(),
                 LocalDateTime.now()
         );
@@ -93,7 +96,7 @@ public class AdminController {
         adminService.activateSeller(sellerId);
 
         ApiResponseDto response = new ApiResponseDto(
-                "Seller account activated successfully",
+                messageResolver.getMessage("success.admin.seller.activate"),
                 HttpStatus.OK.value(),
                 LocalDateTime.now()
         );
@@ -109,7 +112,7 @@ public class AdminController {
         adminService.deactivateSeller(sellerId);
 
         ApiResponseDto response = new ApiResponseDto(
-                "Seller account deactivated successfully",
+                messageResolver.getMessage("success.admin.seller.deactivate"),
                 HttpStatus.OK.value(),
                 LocalDateTime.now()
         );

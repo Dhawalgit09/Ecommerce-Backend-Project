@@ -14,27 +14,27 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CustomerRegisterRequestDto {
 
-    @Email(message = "Invalid email format")
-    @NotBlank(message = "Email is required")
+    @Email(message = "{validation.email.invalid}")
+    @NotBlank(message = "{validation.customer.email.required}")
     private String email;
 
-    @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^[6-9]\\d{9}$", message = "Phone number should be of 10 digits")
+    @NotBlank(message = "{validation.customer.phone.required}")
+    @Pattern(regexp = "^[6-9]\\d{9}$", message = "{validation.customer.phone.invalid}")
     private String phoneNumber;
 
-    @NotBlank(message = "Password is required")
+    @NotBlank(message = "{validation.password.required}")
     @Pattern(
             regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,15}$",
-            message = "Password must be 8-15 characters with upper, lower, number, special character"
+            message = "{validation.password.pattern}"
     )
     private String password;
 
-    @NotBlank(message = "Confirm password is required")
+    @NotBlank(message = "{validation.confirmPassword.required}")
     private String confirmPassword;
 
-    @NotBlank(message = "First name required")
+    @NotBlank(message = "{validation.customer.firstName.required}")
     private String firstName;
 
-    @NotBlank(message = "Last name required")
+    @NotBlank(message = "{validation.customer.lastName.required}")
     private String lastName;
 }

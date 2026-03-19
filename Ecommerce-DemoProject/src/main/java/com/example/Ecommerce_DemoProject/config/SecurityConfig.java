@@ -16,6 +16,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import com.example.Ecommerce_DemoProject.security.JwtAuthenticationFilter;
 import com.example.Ecommerce_DemoProject.security.JwtUtil;
 import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -27,17 +28,20 @@ public class SecurityConfig {
     private final JwtUtil jwtUtil;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
+    private final MessageResolver messageResolver;
 
     public SecurityConfig(
             CustomUserDetailsService userDetailsService,
             JwtUtil jwtUtil,
             BlacklistedTokenRepository blacklistedTokenRepository,
-            CustomAuthenticationEntryPoint customAuthenticationEntryPoint
+            CustomAuthenticationEntryPoint customAuthenticationEntryPoint,
+            MessageResolver messageResolver
     ) {
         this.userDetailsService = userDetailsService;
         this.jwtUtil = jwtUtil;
         this.blacklistedTokenRepository = blacklistedTokenRepository;
         this.customAuthenticationEntryPoint = customAuthenticationEntryPoint;
+        this.messageResolver = messageResolver;
     }
 
     @Bean
@@ -99,6 +103,11 @@ public class SecurityConfig {
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(jwtUtil, userDetailsService, blacklistedTokenRepository);
+        return new JwtAuthenticationFilter(
+                jwtUtil,
+                userDetailsService,
+                blacklistedTokenRepository,
+                messageResolver
+        );
     }
 }

@@ -9,6 +9,7 @@ import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.customer.CustomerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.customer.CustomerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.customer.UpdateCustomerProfileRequestDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.CustomerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,9 +30,11 @@ import java.util.UUID;
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final MessageResolver messageResolver;
 
-    public CustomerController(CustomerService customerService) {
+    public CustomerController(CustomerService customerService, MessageResolver messageResolver) {
         this.customerService = customerService;
+        this.messageResolver = messageResolver;
     }
 
     @PostMapping("/register")
@@ -40,7 +43,7 @@ public class CustomerController {
     ) {
         customerService.registerCustomer(request);
         ApiResponseDto response = new ApiResponseDto(
-                "Registration successful. Please check your email to activate account.",
+                messageResolver.getMessage("success.customer.register"),
                 HttpStatus.CREATED.value(),
                 LocalDateTime.now()
         );
@@ -51,7 +54,7 @@ public class CustomerController {
     public ResponseEntity<ApiResponseDto> activateCustomer(@RequestParam String token) {
         customerService.activateCustomer(token);
         ApiResponseDto response = new ApiResponseDto(
-                "Customer activated successfully",
+                messageResolver.getMessage("success.customer.activate"),
                 HttpStatus.OK.value(),
                 LocalDateTime.now()
         );
@@ -64,7 +67,7 @@ public class CustomerController {
         customerService.resendActivationLink(request.getEmail());
 
         ApiResponseDto response = new ApiResponseDto(
-                "Activation link sent successfully",
+                messageResolver.getMessage("success.customer.activation.resend"),
                 HttpStatus.OK.value(),
                 LocalDateTime.now()
         );
@@ -110,7 +113,7 @@ public class CustomerController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Profile updated successfully",
+                        messageResolver.getMessage("success.profile.update"),
                         updatedFields,
                         200,
                         LocalDateTime.now()
@@ -132,7 +135,7 @@ public class CustomerController {
 
         return ResponseEntity.ok(
                 new ApiResponseDto(
-                        "Password updated successfully",
+                        messageResolver.getMessage("success.password.update"),
                         200,
                         LocalDateTime.now()
                 )
@@ -149,7 +152,7 @@ public class CustomerController {
         customerService.addAddress(dto, authentication.getName());
 
         return ResponseEntity.ok(
-                new ApiResponseDto("Address added successfully",200,LocalDateTime.now()));
+                new ApiResponseDto(messageResolver.getMessage("success.address.add"),200,LocalDateTime.now()));
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -162,7 +165,7 @@ public class CustomerController {
         customerService.deleteAddress(addressId, authentication);
 
         return ResponseEntity.ok(
-                new ApiResponseDto("Address deleted successfully",200,LocalDateTime.now()));
+                new ApiResponseDto(messageResolver.getMessage("success.address.delete"),200,LocalDateTime.now()));
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -176,6 +179,6 @@ public class CustomerController {
         customerService.updateAddress(addressId, dto, authentication);
 
         return ResponseEntity.ok(
-                new ApiResponseDto("Address updated successfully",200,LocalDateTime.now()));
+                new ApiResponseDto(messageResolver.getMessage("success.address.update"),200,LocalDateTime.now()));
     }
 }

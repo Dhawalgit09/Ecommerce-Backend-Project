@@ -10,12 +10,12 @@ import java.util.UUID;
 @Data
 public class AddCategoryMetadataFieldValuesDto {
 
-    @NotNull(message = "Category id is required")
+    @NotNull(message = "{validation.category.id.required}")
     private UUID categoryId;
 
-    @NotNull(message = "Metadata field id is required")
+    @NotNull(message = "{validation.metadata.field.id.required}")
     private UUID metadataFieldId;
 
-    @NotEmpty(message = "At least one value must be provided")
+    @NotEmpty(message = "{validation.metadata.values.required}")
     private List<String> values;
 }

@@ -24,7 +24,7 @@ public class SellerRegisterRequestDto {
     @NotBlank
     @Pattern(
             regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{3}$",
-            message = "Invalid GST number"
+            message = "{validation.seller.gst.invalid}"
     )
     private String gst;
 
@@ -49,7 +49,7 @@ public class SellerRegisterRequestDto {
     private String label;
 
     @NotBlank
-    @Pattern(regexp = "^[6-9]\\d{9}$", message = "Invalid phone number")
+    @Pattern(regexp = "^[6-9]\\d{9}$", message = "{validation.seller.phone.invalid}")
     private String companyContact;
 
     @NotBlank

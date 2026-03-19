@@ -8,6 +8,6 @@ import lombok.Setter;
 @Setter
 public class MetadataFieldCreateRequestDto {
 
-    @NotBlank(message = "Field name cannot be empty")
+    @NotBlank(message = "{validation.category.field.name.required}")
     private String fieldName;
 }

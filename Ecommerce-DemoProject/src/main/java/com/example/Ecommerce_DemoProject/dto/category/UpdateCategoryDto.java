@@ -6,6 +6,6 @@ import lombok.Data;
 @Data
 public class UpdateCategoryDto {
     
-    @NotBlank(message = "Category name is required")
+    @NotBlank(message = "{validation.category.name.required}")
     private String name;
 }

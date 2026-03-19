@@ -10,6 +10,7 @@ import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.entity.UserToken;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
 import com.example.Ecommerce_DemoProject.repository.TokenRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
@@ -35,6 +36,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserTokenRepository userTokenRepository;
     private final TokenRepository tokenRepository;
     private final EmailService emailService;
+    private final MessageResolver messageResolver;
 
     public AuthServiceImpl(
             UserRepository userRepository,
@@ -43,7 +45,8 @@ public class AuthServiceImpl implements AuthService {
             BlacklistedTokenRepository blacklistedTokenRepository,
             UserTokenRepository userTokenRepository,
             TokenRepository tokenRepository,
-            EmailService emailService
+            EmailService emailService,
+            MessageResolver messageResolver
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -52,19 +55,20 @@ public class AuthServiceImpl implements AuthService {
         this.userTokenRepository = userTokenRepository;
         this.tokenRepository = tokenRepository;
         this.emailService = emailService;
+        this.messageResolver = messageResolver;
     }
 
     @Override
     public LoginResponseDto login(LoginRequestDto request) {
         User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
-                .orElseThrow(() -> new InvalidEmailException("Email does not exist"));
+                .orElseThrow(() -> new InvalidEmailException("exception.email.notExists"));
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Account is not activated");
+            throw new AccountNotActivatedException("exception.account.notActivated");
         }
 
         if (user.isLocked()) {
-            throw new AccountLockedException("Account is locked");
+            throw new AccountLockedException("exception.account.locked");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
@@ -79,7 +83,9 @@ public class AuthServiceImpl implements AuthService {
 
             userRepository.save(user);
 
-            throw new InvalidPasswordException("Invalid_password" + "    " + "Invalid attempt counts :" + "  " + attempts);
+            throw new InvalidPasswordException(
+                    messageResolver.getMessage("exception.password.invalidAttempts", attempts)
+            );
         }
 
         user.setInvalidAttemptCount(0);
@@ -102,13 +108,13 @@ public class AuthServiceImpl implements AuthService {
     public LoginResponseDto refreshToken(RefreshTokenRequestDto request) {
 
         if (!jwtUtil.validateToken(request.getRefreshToken())) {
-            throw new InvalidRefreshToken("Invalid refresh token");
+            throw new InvalidRefreshToken("exception.refreshToken.invalid");
         }
 
         String email = jwtUtil.extractEmail(request.getRefreshToken());
 
         User user = userRepository.findByEmailAndIsDeletedFalse(email)
-                .orElseThrow(() -> new InvalidEmailException("User not found"));
+                .orElseThrow(() -> new InvalidEmailException("exception.user.notFound.simple"));
 
         String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
 
@@ -120,13 +126,13 @@ public class AuthServiceImpl implements AuthService {
     public void logout(String token) throws TokenAlreadyLoggedOutException {
 
         if (token == null || !token.startsWith("Bearer ")) {
-            throw new InvalidTokenException("Authorization token missing");
+            throw new InvalidTokenException("exception.token.authorization.missing");
         }
 
         token = token.substring(7);
 
         if (blacklistedTokenRepository.existsByToken(token)) {
-            throw new TokenAlreadyLoggedOutException("Token already logged out");
+            throw new TokenAlreadyLoggedOutException("exception.token.alreadyLoggedOut");
         }
 
         BlacklistedToken blacklistedToken = BlacklistedToken.builder()
@@ -139,7 +145,7 @@ public class AuthServiceImpl implements AuthService {
         String email = jwtUtil.extractEmail(token);
 
         User user = userRepository.findByEmailAndIsDeletedFalse(email)
-                .orElseThrow(() -> new InvalidEmailException("User not found"));
+                .orElseThrow(() -> new InvalidEmailException("exception.user.notFound.simple"));
 
         userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
     }
@@ -149,10 +155,10 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userRepository.findByEmail(requestDto.getEmail())
                 .orElseThrow(() ->
-                        new EmailNotExistsException("User with this email does not exist"));
+                        new EmailNotExistsException("exception.email.userNotExists"));
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Account is not activated");
+            throw new AccountNotActivatedException("exception.account.notActivated");
         }
 
         // 3️⃣ Delete previous reset tokens
@@ -184,21 +190,21 @@ public class AuthServiceImpl implements AuthService {
 
         UserToken userToken = userTokenRepository.findByToken(requestDto.getToken());
         if (userToken == null) {
-            throw new InvalidTokenException("Invalid reset password token");
+            throw new InvalidTokenException("exception.resetToken.invalid");
         }
         if(userToken.getTokenType() != TokenType.RESET){
-            throw new InvalidTokenException("Invalid token type");
+            throw new InvalidTokenException("exception.token.type.invalid");
         }
 
         if(userToken.isUsed()){
-            throw new InvalidTokenException("Token already used");
+            throw new InvalidTokenException("exception.token.alreadyUsed");
         }
 
         if(userToken.getExpiryDate().isBefore(LocalDateTime.now())){
 
             userTokenRepository.delete(userToken);
 
-            throw new TokenExpiredException("Reset password token has expired");
+            throw new TokenExpiredException("exception.resetToken.expired");
         }
 
         User user = userToken.getUser();

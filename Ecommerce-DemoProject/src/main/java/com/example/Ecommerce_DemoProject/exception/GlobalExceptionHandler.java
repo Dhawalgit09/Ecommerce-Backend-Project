@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.exception;
 
 import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.common.ErrorResponseDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,12 +19,18 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final MessageResolver messageResolver;
+
+    public GlobalExceptionHandler(MessageResolver messageResolver) {
+        this.messageResolver = messageResolver;
+    }
+
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponseDto> handleBusinessException(
             BusinessException ex
     ) {
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 HttpStatus.BAD_REQUEST.value(),
                 null,
                 LocalDateTime.now()
@@ -48,7 +55,7 @@ public class GlobalExceptionHandler {
         );
 
         ErrorResponseDto response = new ErrorResponseDto(
-                "Validation Failed",
+                messageResolver.getMessage("error.validation.failed"),
                 HttpStatus.BAD_REQUEST.value(),
                 validationErrors,
                 LocalDateTime.now()
@@ -63,7 +70,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -78,7 +85,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.FORBIDDEN;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -93,7 +100,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.LOCKED;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -108,7 +115,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.UNAUTHORIZED;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -121,7 +128,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleUnauthorizedRole(UnauthorizedRoleException ex) {
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 HttpStatus.FORBIDDEN.value(),
                 null,
                 LocalDateTime.now()
@@ -135,7 +142,7 @@ public class GlobalExceptionHandler {
 
         Map<String, Object> response = new HashMap<>();
         response.put("status", 401);
-        response.put("message", "User is not logged in");
+        response.put("message", messageResolver.getMessage("error.not.logged.in"));
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
@@ -146,7 +153,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.UNAUTHORIZED;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -161,7 +168,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.UNAUTHORIZED;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -176,7 +183,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -189,7 +196,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleTypeMismatch(Exception ex) {
 
         ErrorResponseDto error = new ErrorResponseDto(
-                "Invalid request parameter",
+                messageResolver.getMessage("error.request.parameter.invalid"),
                 HttpStatus.BAD_REQUEST.value(),
                 null,
                 LocalDateTime.now()
@@ -204,7 +211,7 @@ public class GlobalExceptionHandler {
     ) {
 
         ErrorResponseDto error = new ErrorResponseDto(
-                "You do not have permission to access this resource",
+                messageResolver.getMessage("error.access.denied"),
                 HttpStatus.FORBIDDEN.value(),
                 null,
                 LocalDateTime.now()
@@ -219,7 +226,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -234,7 +241,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -250,7 +257,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.CONFLICT;
 
         ErrorResponseDto errorResponse = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -267,7 +274,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.GONE;
 
         ErrorResponseDto response = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -282,7 +289,7 @@ public class GlobalExceptionHandler {
     ) {
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 HttpStatus.FORBIDDEN.value(),
                 null,
                 LocalDateTime.now()
@@ -294,12 +301,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ContactAlreadyExistsException.class)
     public ResponseEntity<ErrorResponseDto> handleContactAlreadyExistsException(
-            CompanyContactAlreadyExistsException ex) {
+            ContactAlreadyExistsException ex) {
 
         HttpStatus status = HttpStatus.CONFLICT;
 
         ErrorResponseDto errorResponse = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -313,7 +320,7 @@ public class GlobalExceptionHandler {
             Exception ex
     ) {
         ErrorResponseDto error = new ErrorResponseDto(
-                "Something went wrong",
+                messageResolver.getMessage("error.generic"),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 null,
                 LocalDateTime.now()
@@ -327,7 +334,7 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex) {
 
         ErrorResponseDto response = new ErrorResponseDto(
-                "Request body is missing or invalid JSON",
+                messageResolver.getMessage("error.request.body.invalid"),
                 400,
                 null,
                 LocalDateTime.now()
@@ -342,7 +349,7 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.NOT_FOUND;
 
         ErrorResponseDto error = new ErrorResponseDto(
-                ex.getMessage(),
+                messageResolver.resolveExceptionMessage(ex),
                 status.value(),
                 null,
                 LocalDateTime.now()
@@ -357,7 +364,10 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(
                 new ErrorResponseDto(
-                        ex.getParameterName() + " is required",
+                        messageResolver.getMessage(
+                                "error.request.parameter.required",
+                                ex.getParameterName()
+                        ),
                         400,
                         null,
                         LocalDateTime.now()
@@ -372,7 +382,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(400).body(
                 new ApiResponseDto(
-                        "Provide a proper end point does not meet the requirements",
+                        messageResolver.getMessage("error.endpoint.invalid"),
                         400,
                         LocalDateTime.now()
                 )

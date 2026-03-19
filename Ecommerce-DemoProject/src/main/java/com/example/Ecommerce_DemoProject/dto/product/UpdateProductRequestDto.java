@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UpdateProductRequestDto {
 
-    @Size(min = 1, message = "Name cannot be empty")
+    @Size(min = 1, message = "{validation.product.name.empty}")
     private String name;
 
     private String description;

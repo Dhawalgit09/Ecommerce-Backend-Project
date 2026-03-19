@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
 import com.example.Ecommerce_DemoProject.exception.EmailSendException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.EmailService;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -11,9 +12,11 @@ import org.springframework.stereotype.Service;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
+    private final MessageResolver messageResolver;
 
-    public EmailServiceImpl(JavaMailSender mailSender) {
+    public EmailServiceImpl(JavaMailSender mailSender, MessageResolver messageResolver) {
         this.mailSender = mailSender;
+        this.messageResolver = messageResolver;
     }
 
     @Override
@@ -26,13 +29,8 @@ public class EmailServiceImpl implements EmailService {
         SimpleMailMessage message = new SimpleMailMessage();
 
         message.setTo(toEmail);
-        message.setSubject("Activate your account");
-
-        message.setText(
-                "Welcome to our platform!\n\n"
-                        + "Please click the link below to activate your account:\n"
-                        + activationLink
-        );
+        message.setSubject(messageResolver.getMessage("email.activation.subject"));
+        message.setText(messageResolver.getMessage("email.activation.body", activationLink));
 
         mailSender.send(message);
     }
@@ -46,20 +44,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(email);
-            message.setSubject("Seller Registration Successful");
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your seller account has been successfully registered.\n" +
-                            "It is currently pending admin approval.\n\n" +
-                            "You will receive another email once the account is approved.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.sellerRegistration.subject"));
+            message.setText(messageResolver.getMessage("email.sellerRegistration.body"));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send seller registration email");
+            throw new EmailSendException("exception.email.send.sellerRegistration");
         }
     }
 
@@ -75,23 +66,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(toEmail);
-            message.setSubject("Reset Your Password");
-
-            message.setText(
-                    "Hello,\n\n" +
-                            "We received a request to reset your password.\n\n" +
-                            "Please click the link below to reset your password:\n" +
-                            resetLink + "\n\n" +
-                            "This link will expire in 15 minutes.\n\n" +
-                            "If you did not request a password reset, please ignore this email.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.forgotPassword.subject"));
+            message.setText(messageResolver.getMessage("email.forgotPassword.body", resetLink));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send forgot password email");
+            throw new EmailSendException("exception.email.send.forgotPassword");
         }
     }
 
@@ -104,20 +85,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(email);
-            message.setSubject("Password Updated Successfully");
-
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your password has been successfully updated.\n\n" +
-                            "If you did not perform this action, please contact support immediately.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.passwordResetSuccess.subject"));
+            message.setText(messageResolver.getMessage("email.passwordResetSuccess.body"));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send password reset confirmation email");
+            throw new EmailSendException("exception.email.send.passwordResetSuccess");
         }
     }
 
@@ -130,20 +104,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(email);
-            message.setSubject("Account Activated Successfully");
-
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your account has been successfully activated by the administrator.\n\n" +
-                            "You can now login to the platform.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.customerActivated.subject"));
+            message.setText(messageResolver.getMessage("email.customerActivated.body"));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send customer activation confirmation email");
+            throw new EmailSendException("exception.email.send.customerActivated");
         }
     }
 
@@ -156,20 +123,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(email);
-            message.setSubject("Account Deactivated");
-
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your account has been deactivated by the administrator.\n\n" +
-                            "If you believe this action was taken in error, please contact support.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.customerDeactivated.subject"));
+            message.setText(messageResolver.getMessage("email.customerDeactivated.body"));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send customer deactivation email");
+            throw new EmailSendException("exception.email.send.customerDeactivated");
         }
     }
 
@@ -182,20 +142,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(email);
-            message.setSubject("Seller Account Activated Successfully");
-
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your seller account has been successfully activated by the administrator.\n\n" +
-                            "You can now login and start listing your products on the platform.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.sellerActivated.subject"));
+            message.setText(messageResolver.getMessage("email.sellerActivated.body"));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send seller activation confirmation email");
+            throw new EmailSendException("exception.email.send.sellerActivated");
         }
     }
 
@@ -208,20 +161,13 @@ public class EmailServiceImpl implements EmailService {
             SimpleMailMessage message = new SimpleMailMessage();
 
             message.setTo(email);
-            message.setSubject("Seller Account Deactivated");
-
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your seller account has been deactivated by the administrator.\n\n" +
-                            "If you believe this was done by mistake, please contact support.\n\n" +
-                            "Regards,\n" +
-                            "Ecommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.sellerDeactivated.subject"));
+            message.setText(messageResolver.getMessage("email.sellerDeactivated.body"));
 
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send seller deactivation email");
+            throw new EmailSendException("exception.email.send.sellerDeactivated");
         }
     }
 
@@ -232,14 +178,8 @@ public class EmailServiceImpl implements EmailService {
         SimpleMailMessage message = new SimpleMailMessage();
 
         message.setTo(email);
-        message.setSubject("Password Updated Successfully");
-
-        message.setText(
-                "Hello,\n\n" +
-                        "Your password has been successfully updated.\n\n" +
-                        "If you did not perform this action please contact support.\n\n" +
-                        "Regards,\nTeam"
-        );
+        message.setSubject(messageResolver.getMessage("email.passwordUpdated.subject"));
+        message.setText(messageResolver.getMessage("email.passwordUpdated.body"));
 
         mailSender.send(message);
     }
@@ -251,16 +191,8 @@ public class EmailServiceImpl implements EmailService {
         SimpleMailMessage message = new SimpleMailMessage();
 
         message.setTo("dhawalsrivastava2583@gmail.com");
-        message.setSubject("New Product Created");
-
-        message.setText(
-                "Hello Admin,\n\n" +
-                        "A new product has been created.\n\n" +
-                        "Product Name: " + productName + "\n" +
-                        "Seller: " + sellerEmail + "\n\n" +
-                        "Please review and activate the product.\n\n" +
-                        "Regards,\nTeam"
-        );
+        message.setSubject(messageResolver.getMessage("email.productCreated.subject"));
+        message.setText(messageResolver.getMessage("email.productCreated.body", productName, sellerEmail));
 
         mailSender.send(message);
     }
@@ -271,15 +203,11 @@ public class EmailServiceImpl implements EmailService {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             message.setTo(email);
-            message.setSubject("Product Activated");
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your product '" + productName + "' has been activated by admin.\n\n" +
-                            "Regards,\nEcommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.productActivated.subject"));
+            message.setText(messageResolver.getMessage("email.productActivated.body", productName));
             mailSender.send(message);
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send product activation email");
+            throw new EmailSendException("exception.email.send.productActivated");
         }
     }
 
@@ -289,15 +217,11 @@ public class EmailServiceImpl implements EmailService {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             message.setTo(email);
-            message.setSubject("Product Deactivated");
-            message.setText(
-                    "Hello,\n\n" +
-                            "Your product '" + productName + "' has been deactivated by admin.\n\n" +
-                            "Regards,\nEcommerce Team"
-            );
+            message.setSubject(messageResolver.getMessage("email.productDeactivated.subject"));
+            message.setText(messageResolver.getMessage("email.productDeactivated.body", productName));
             mailSender.send(message);
         } catch (Exception e) {
-            throw new EmailSendException("Failed to send product deactivation email");
+            throw new EmailSendException("exception.email.send.productDeactivated");
         }
     }
 

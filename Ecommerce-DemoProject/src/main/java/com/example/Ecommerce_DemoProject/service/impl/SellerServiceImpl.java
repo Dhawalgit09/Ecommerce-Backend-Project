@@ -9,6 +9,7 @@ import com.example.Ecommerce_DemoProject.dto.seller.UpdateSellerProfileRequestDt
 import com.example.Ecommerce_DemoProject.entity.*;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.*;
 import com.example.Ecommerce_DemoProject.service.EmailService;
 import com.example.Ecommerce_DemoProject.service.ImageStorageService;
@@ -37,6 +38,7 @@ public class SellerServiceImpl implements SellerService {
     private final BlacklistedTokenRepository blacklistedTokenRepository;
     private final UserTokenRepository userTokenRepository;
     private final ImageStorageService imageStorageService;
+    private final MessageResolver messageResolver;
 
     public SellerServiceImpl(
             UserRepository userRepository,
@@ -47,7 +49,8 @@ public class SellerServiceImpl implements SellerService {
             AddressRepository addressRepository,
             BlacklistedTokenRepository blacklistedTokenRepository,
             UserTokenRepository userTokenRepository,
-            ImageStorageService imageStorageService
+            ImageStorageService imageStorageService,
+            MessageResolver messageResolver
     ) {
         this.userRepository = userRepository;
         this.sellerRepository = sellerRepository;
@@ -58,6 +61,7 @@ public class SellerServiceImpl implements SellerService {
         this.blacklistedTokenRepository = blacklistedTokenRepository;
         this.userTokenRepository = userTokenRepository;
         this.imageStorageService = imageStorageService;
+        this.messageResolver = messageResolver;
     }
 
     @Override
@@ -135,21 +139,21 @@ public class SellerServiceImpl implements SellerService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new UserNotFoundException("User not found"));
+                        new UserNotFoundException("exception.user.notFound.simple"));
 
         boolean hasRole = user.getRoles().stream()
                 .anyMatch(role -> role.getAuthority().equals("ROLE_SELLER"));
 
         if (!hasRole) {
-            throw new UnauthorizedRoleException("User does not have permission for this login");
+            throw new UnauthorizedRoleException("exception.role.unauthorized.login");
         }
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Seller account is not activated");
+            throw new AccountNotActivatedException("exception.seller.notActivated");
         }
 
         Seller seller = sellerRepository.findById(user.getId())
-                .orElseThrow(() -> new SellerNotFoundException("Seller not found"));
+                .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
         SellerProfileResponseDto dto = new SellerProfileResponseDto();
 
@@ -189,18 +193,18 @@ public class SellerServiceImpl implements SellerService {
     ) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         if (user.isDeleted()) {
-            throw new UserAlreadyDeletedException("User account is deleted");
+            throw new UserAlreadyDeletedException("exception.user.deleted");
         }
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Seller account is not activated");
+            throw new AccountNotActivatedException("exception.seller.notActivated");
         }
 
         Seller seller = sellerRepository.findByUser(user)
-                .orElseThrow(() -> new SellerNotFoundException("Seller not found"));
+                .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
         if (dto.getFirstName() == null &&
                 dto.getLastName() == null &&
@@ -208,7 +212,7 @@ public class SellerServiceImpl implements SellerService {
                 dto.getCompanyContact() == null &&
                 (image == null || image.isEmpty())) {
 
-            throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
+            throw new NoFieldsToUpdateException("exception.profile.noFieldsToUpdate");
         }
 
         List<String> updatedFields = new ArrayList<>();
@@ -238,7 +242,7 @@ public class SellerServiceImpl implements SellerService {
             if (!dto.getCompanyContact().equals(seller.getCompanyContact()) &&
                     sellerRepository.existsByCompanyContact(dto.getCompanyContact())) {
 
-                throw new CompanyContactAlreadyExistsException("Company contact already exists");
+                throw new CompanyContactAlreadyExistsException("exception.company.contactExists");
             }
 
             seller.setCompanyContact(dto.getCompanyContact());
@@ -256,14 +260,14 @@ public class SellerServiceImpl implements SellerService {
     public void updatePassword(String email, UpdatePasswordDto dto, String accessToken) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("User account is inactive");
+            throw new AccountNotActivatedException("exception.user.inactive");
         }
 
         if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
-            throw new InvalidPasswordException("Current password is incorrect");
+            throw new InvalidPasswordException("exception.password.current.incorrect");
         }
 
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
@@ -271,7 +275,7 @@ public class SellerServiceImpl implements SellerService {
         }
 
         if (passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            throw new InvalidPasswordException("New password cannot be same as old password");
+            throw new InvalidPasswordException("exception.password.sameAsOld");
         }
 
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -299,20 +303,20 @@ public class SellerServiceImpl implements SellerService {
         String email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Seller account is not active");
+            throw new AccountNotActivatedException("exception.seller.notActive");
         }
 
         Seller seller = sellerRepository.findByUser(user)
-                .orElseThrow(() -> new SellerNotFoundException("Seller not found"));
+                .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
         Address address = addressRepository.findById(addressId)
-                .orElseThrow(() -> new AddressNotFoundException("Address not found"));
+                .orElseThrow(() -> new AddressNotFoundException("exception.address.notFound"));
 
         if (!address.getUser().getId().equals(user.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to update this address");
+            throw new UnauthorizedActionException("exception.address.update.unauthorized");
         }
 
         address.setAddressLine(dto.getAddressLine());

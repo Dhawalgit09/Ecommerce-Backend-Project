@@ -12,17 +12,17 @@ import java.util.UUID;
 @NoArgsConstructor
 public class AddProductVariationRequestDto {
 
-    @NotNull(message = "Product ID is required")
+    @NotNull(message = "{validation.product.id.required}")
     private UUID productId;
 
-    @NotNull(message = "Quantity is required")
-    @Min(value = 0, message = "Quantity must be >= 0")
+    @NotNull(message = "{validation.product.quantity.required}")
+    @Min(value = 0, message = "{validation.product.quantity.min}")
     private Integer quantityAvailable;
 
-    @NotNull(message = "Price is required")
-    @Min(value = 0, message = "Price must be >= 0")
+    @NotNull(message = "{validation.product.price.required}")
+    @Min(value = 0, message = "{validation.product.price.min}")
     private Double price;
 
-    @NotNull(message = "Metadata is required")
+    @NotNull(message = "{validation.product.metadata.required}")
     private String metadata;
 }

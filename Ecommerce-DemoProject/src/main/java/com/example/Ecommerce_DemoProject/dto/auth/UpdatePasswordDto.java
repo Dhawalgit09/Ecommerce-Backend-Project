@@ -13,20 +13,20 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UpdatePasswordDto {
 
-    @NotBlank(message = "Current password cannot be empty")
+    @NotBlank(message = "{validation.currentPassword.required}")
     private String currentPassword;
 
-    @NotBlank(message = "Password cannot be empty")
+    @NotBlank(message = "{validation.password.empty}")
     @Pattern(
             regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,15}$",
-            message = "Password must be 8-15 characters with upper, lower, number, special character"
+            message = "{validation.password.pattern}"
     )
     private String password;
 
-    @NotBlank(message = "Confirm password cannot be empty")
+    @NotBlank(message = "{validation.confirmPassword.empty}")
     @Pattern(
             regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,15}$",
-            message = "Password must be 8-15 characters with upper, lower, number, special character"
+            message = "{validation.password.pattern}"
     )
     private String confirmPassword;
 

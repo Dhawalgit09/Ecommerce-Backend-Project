@@ -13,15 +13,15 @@ import java.util.UUID;
 @NoArgsConstructor
 public class AddProductRequestDto {
 
-    @NotBlank(message = "Product name is required")
+    @NotBlank(message = "{validation.product.name.required}")
     private String name;
 
-    @NotBlank(message = "Brand is required")
+    @NotBlank(message = "{validation.product.brand.required}")
     private String brand;
 
     private String description;
 
-    @NotNull(message = "Category id is required")
+    @NotNull(message = "{validation.product.category.required}")
     private UUID categoryId;
 
     private Boolean isCancellable;

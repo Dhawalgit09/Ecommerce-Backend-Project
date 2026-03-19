@@ -6,6 +6,7 @@ import com.example.Ecommerce_DemoProject.entity.Customer;
 import com.example.Ecommerce_DemoProject.entity.Seller;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.AddressRepository;
 import com.example.Ecommerce_DemoProject.repository.CustomerRepository;
 import com.example.Ecommerce_DemoProject.repository.SellerRepository;
@@ -29,19 +30,22 @@ public class AdminServiceImpl implements AdminService {
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final AddressRepository addressRepository;
+    private final MessageResolver messageResolver;
 
     public AdminServiceImpl(
             CustomerRepository customerRepository,
             SellerRepository sellerRepository,
             UserRepository userRepository,
             EmailService emailService,
-            AddressRepository addressRepository
+            AddressRepository addressRepository,
+            MessageResolver messageResolver
     ) {
         this.customerRepository = customerRepository;
         this.sellerRepository = sellerRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
         this.addressRepository = addressRepository;
+        this.messageResolver = messageResolver;
     }
 
     private AdminCustomerResponseDto convertCustomerToDto(Customer customer) {
@@ -145,18 +149,18 @@ public class AdminServiceImpl implements AdminService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() ->
                         new CustomerNotFoundException(
-                                "Customer not found with id: " + customerId
+                                messageResolver.getMessage("exception.customer.notFound.id", customerId)
                         )
                 );
 
         User user = customer.getUser();
 
         if (user.isDeleted()) {
-            throw new CustomerNotFoundException("Customer account does not exist");
+            throw new CustomerNotFoundException("exception.customer.accountMissing");
         }
 
         if (user.isActive()) {
-            throw new CustomerAlreadyActiveException("Customer account is already active");
+            throw new CustomerAlreadyActiveException("exception.customer.alreadyActive");
         }
 
         user.setActive(true);
@@ -172,7 +176,7 @@ public class AdminServiceImpl implements AdminService {
 
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() ->
-                        new CustomerNotFoundException("Customer not found"));
+                        new CustomerNotFoundException("exception.customer.notFound"));
 
         User user = customer.getUser();
 
@@ -181,7 +185,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         if (user.isDeleted()) {
-            throw new CustomerAlreadyDeletedException("Customer account already deleted");
+            throw new CustomerAlreadyDeletedException("exception.customer.alreadyDeleted");
         }
 
         user.setActive(false);
@@ -196,16 +200,18 @@ public class AdminServiceImpl implements AdminService {
     public void activateSeller(UUID sellerId) {
 
         Seller seller = sellerRepository.findById(sellerId)
-                .orElseThrow(() -> new SellerNotFoundException("Seller not found with id: " + sellerId));
+                .orElseThrow(() -> new SellerNotFoundException(
+                        messageResolver.getMessage("exception.seller.notFound.id", sellerId)
+                ));
 
         User user = seller.getUser();
 
         if (user.isDeleted()) {
-            throw new SellerNotFoundException("Seller account does not exist");
+            throw new SellerNotFoundException("exception.seller.accountMissing");
         }
 
         if (user.isActive()) {
-            throw new SellerAlreadyActiveException("Seller account is already active");
+            throw new SellerAlreadyActiveException("exception.seller.alreadyActive");
         }
 
         user.setActive(true);
@@ -221,7 +227,7 @@ public class AdminServiceImpl implements AdminService {
 
         Seller seller = sellerRepository.findById(sellerId)
                 .orElseThrow(() ->
-                        new SellerNotFoundException("Seller not found"));
+                        new SellerNotFoundException("exception.seller.notFound"));
 
         User user = seller.getUser();
 
@@ -230,7 +236,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         if (user.isDeleted()) {
-            throw new SellerAlreadyDeletedException("Seller account already deleted");
+            throw new SellerAlreadyDeletedException("exception.seller.alreadyDeleted");
         }
 
         user.setActive(false);

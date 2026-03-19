@@ -9,6 +9,7 @@ import com.example.Ecommerce_DemoProject.dto.auth.UpdatePasswordDto;
 import com.example.Ecommerce_DemoProject.entity.*;
 import com.example.Ecommerce_DemoProject.enums.TokenType;
 import com.example.Ecommerce_DemoProject.exception.*;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.*;
 import com.example.Ecommerce_DemoProject.service.CustomerService;
 import com.example.Ecommerce_DemoProject.service.EmailService;
@@ -39,6 +40,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final UserTokenRepository userTokenRepository;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
     private final ImageStorageService imageStorageService;
+    private final MessageResolver messageResolver;
 
     public CustomerServiceImpl(
             UserRepository userRepository,
@@ -50,7 +52,8 @@ public class CustomerServiceImpl implements CustomerService {
             AddressRepository addressRepository,
             UserTokenRepository userTokenRepository,
             BlacklistedTokenRepository blacklistedTokenRepository,
-            ImageStorageService imageStorageService
+            ImageStorageService imageStorageService,
+            MessageResolver messageResolver
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -62,6 +65,7 @@ public class CustomerServiceImpl implements CustomerService {
         this.userTokenRepository = userTokenRepository;
         this.blacklistedTokenRepository = blacklistedTokenRepository;
         this.imageStorageService = imageStorageService;
+        this.messageResolver = messageResolver;
     }
 
     @Override
@@ -190,21 +194,21 @@ public class CustomerServiceImpl implements CustomerService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new UserNotFoundException("User not found"));
+                        new UserNotFoundException("exception.user.notFound.simple"));
 
         boolean hasRole = user.getRoles().stream()
                 .anyMatch(role -> role.getAuthority().equals("ROLE_CUSTOMER"));
 
         if (!hasRole) {
-            throw new UnauthorizedRoleException("User does not have permission for this login");
+            throw new UnauthorizedRoleException("exception.role.unauthorized.login");
         }
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Customer account is not activated");
+            throw new AccountNotActivatedException("exception.customer.notActivated");
         }
 
         Customer customer = customerRepository.findById(user.getId())
-                .orElseThrow(() -> new CustomerNotFoundException("Customer not found"));
+                .orElseThrow(() -> new CustomerNotFoundException("exception.customer.notFound"));
 
         CustomerProfileResponseDto dto = new CustomerProfileResponseDto();
 
@@ -246,14 +250,14 @@ public class CustomerServiceImpl implements CustomerService {
         String email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Customer account is not active");
+            throw new AccountNotActivatedException("exception.customer.notActive");
         }
 
         Customer customer = customerRepository.findById(user.getId())
-                .orElseThrow(() -> new CustomerNotFoundException("Customer not found"));
+                .orElseThrow(() -> new CustomerNotFoundException("exception.customer.notFound"));
 
         List<Address> addresses = addressRepository.findByUser(user);
 
@@ -286,25 +290,25 @@ public class CustomerServiceImpl implements CustomerService {
     ) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         if (user.isDeleted()) {
-            throw new UserAlreadyDeletedException("User account is deleted");
+            throw new UserAlreadyDeletedException("exception.user.deleted");
         }
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("Customer account is not activated");
+            throw new AccountNotActivatedException("exception.customer.notActivated");
         }
 
         Customer customer = customerRepository.findById(user.getId())
-                .orElseThrow(() -> new CustomerNotFoundException("Customer not found"));
+                .orElseThrow(() -> new CustomerNotFoundException("exception.customer.notFound"));
 
         if (dto.getFirstName() == null &&
                 dto.getLastName() == null &&
                 (image == null || image.isEmpty()) &&
                 dto.getContact() == null) {
 
-            throw new NoFieldsToUpdateException("At least one field must be provided to update the profile");
+            throw new NoFieldsToUpdateException("exception.profile.noFieldsToUpdate");
         }
 
         List<String> updatedFields = new ArrayList<>();
@@ -329,7 +333,7 @@ public class CustomerServiceImpl implements CustomerService {
             if (!dto.getContact().equals(customer.getContact())
                     && customerRepository.existsByContact(dto.getContact())) {
 
-                throw new ContactAlreadyExistsException("Contact already exists");
+                throw new ContactAlreadyExistsException("exception.contact.alreadyExists");
             }
 
             customer.setContact(dto.getContact());
@@ -347,14 +351,14 @@ public class CustomerServiceImpl implements CustomerService {
     public void updatePassword(String email, UpdatePasswordDto dto, String accessToken) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         if (!user.isActive()) {
-            throw new AccountNotActivatedException("User account is inactive");
+            throw new AccountNotActivatedException("exception.user.inactive");
         }
 
         if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
-            throw new InvalidPasswordException("Current password is incorrect");
+            throw new InvalidPasswordException("exception.password.current.incorrect");
         }
 
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
@@ -362,7 +366,7 @@ public class CustomerServiceImpl implements CustomerService {
         }
 
         if (passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            throw new InvalidPasswordException("New password cannot be same as old password");
+            throw new InvalidPasswordException("exception.password.sameAsOld");
         }
 
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -387,7 +391,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new UserNotFoundException("User not found"));
+                        new UserNotFoundException("exception.user.notFound.simple"));
 
         Address address = new Address();
 
@@ -410,13 +414,13 @@ public class CustomerServiceImpl implements CustomerService {
         String email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
         Address address = addressRepository.findById(addressId)
-                .orElseThrow(() -> new AddressNotFoundException("Address not found"));
+                .orElseThrow(() -> new AddressNotFoundException("exception.address.notFound"));
 
         if (!address.getUser().getId().equals(user.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to delete this address");
+            throw new UnauthorizedActionException("exception.address.delete.unauthorized");
         }
 
         addressRepository.delete(address);
@@ -432,14 +436,14 @@ public class CustomerServiceImpl implements CustomerService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new UserNotFoundException("User not found"));
+                        new UserNotFoundException("exception.user.notFound.simple"));
 
         Address address = addressRepository.findById(addressId)
                 .orElseThrow(() ->
-                        new AddressNotFoundException("Address not found"));
+                        new AddressNotFoundException("exception.address.notFound"));
 
         if (!address.getUser().getId().equals(user.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to update this address");
+            throw new UnauthorizedActionException("exception.address.update.unauthorized");
         }
 
         address.setAddressLine(dto.getAddressLine().trim());

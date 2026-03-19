@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.security;
 
 import com.example.Ecommerce_DemoProject.exception.InvalidTokenException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,15 +20,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
+    private final MessageResolver messageResolver;
 
     public JwtAuthenticationFilter(
             JwtUtil jwtUtil,
             CustomUserDetailsService userDetailsService,
-            BlacklistedTokenRepository blacklistedTokenRepository
+            BlacklistedTokenRepository blacklistedTokenRepository,
+            MessageResolver messageResolver
     ) {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
         this.blacklistedTokenRepository = blacklistedTokenRepository;
+        this.messageResolver = messageResolver;
     }
 
     @Override
@@ -53,9 +57,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 response.getWriter().write("""
                 {
                     "status": 401,
-                    "message": "Token already logged out"
+                    "message": "%s"
                 }
-                """);
+                """.formatted(messageResolver.getMessage("error.token.loggedOut")));
                 return;
             }
 
@@ -94,9 +98,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             response.getWriter().write("""
                         {
                           "status": 401,
-                          "message": "Invalid Authorization header. Bearer token required"
+                          "message": "%s"
                         }
-                    """);
+                    """.formatted(messageResolver.getMessage("error.auth.header.invalid")));
             return;
         }
 

@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.security;
 
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,6 +12,12 @@ import java.io.IOException;
 
 @Component
 public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint {
+
+        private final MessageResolver messageResolver;
+
+        public CustomAuthenticationEntryPoint(MessageResolver messageResolver) {
+            this.messageResolver = messageResolver;
+        }
 
         @Override
         public void commence(HttpServletRequest request,
@@ -24,9 +31,8 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
             response.getWriter().write("""
         {
             "status": 401,
-            "message": "User is not authenticated"
+            "message": "%s"
         }
-        """);
+        """.formatted(messageResolver.getMessage("error.auth.unauthenticated")));
         }
     }
-

@@ -14,6 +14,7 @@ import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.exception.CategoryNotFoundException;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
 import com.example.Ecommerce_DemoProject.exception.UnauthorizedActionException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductVariationRepository;
@@ -43,6 +44,7 @@ public class SellerProductServiceImpl implements SellerProductService {
     private final MetadataValidator metadataValidator;
     private final ProductVariationRepository productVariationRepository;
     private final ImageStorageService imageStorageService;
+    private final MessageResolver messageResolver;
     private static final List<String> ALLOWED_SORT_FIELDS =
             List.of("id", "name", "brand");
 
@@ -53,7 +55,8 @@ public class SellerProductServiceImpl implements SellerProductService {
             EmailService emailService,
             MetadataValidator metadataValidator,
             ProductVariationRepository productVariationRepository,
-            ImageStorageService imageStorageService
+            ImageStorageService imageStorageService,
+            MessageResolver messageResolver
     ) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
@@ -62,6 +65,7 @@ public class SellerProductServiceImpl implements SellerProductService {
         this.metadataValidator = metadataValidator;
         this.productVariationRepository = productVariationRepository;
         this.imageStorageService = imageStorageService;
+        this.messageResolver = messageResolver;
     }
 
     private User getLoggedInUser() {
@@ -72,7 +76,7 @@ public class SellerProductServiceImpl implements SellerProductService {
         String email = authentication.getName(); // usually email/username
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("exception.user.notFound.simple"));
     }
 
     private ProductWithCategoryResponseDto mapToDto(Product product) {
@@ -113,12 +117,12 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() ->
-                        new CategoryNotFoundException("Category does not exist"));
+                        new CategoryNotFoundException("exception.category.notFound"));
 
         boolean isLeaf = !categoryRepository.existsByParentCategory(category);
 
         if (!isLeaf) {
-            throw new InvalidRequestException("Product can only be added to leaf category");
+            throw new InvalidRequestException("exception.product.leafCategory.only");
         }
 
         boolean productExists = productRepository.existsByNameAndBrandAndCategoryAndSeller(
@@ -130,7 +134,7 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         if (productExists) {
             throw new InvalidRequestException(
-                    "Product already exists with same name, brand and category for this seller"
+                    "exception.product.duplicate.forSeller"
             );
         }
 
@@ -173,14 +177,14 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         User user = getLoggedInUser();
         Product product = productRepository.findById(dto.getProductId())
-                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+                .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
 
         if (!product.getSeller().getId().equals(user.getId())) {
-            throw new UnauthorizedActionException("You are not the owner");
+            throw new UnauthorizedActionException("exception.product.owner.required");
         }
 
         if (!product.getIsActive()) {
-            throw new InvalidRequestException("Product is not active");
+            throw new InvalidRequestException("exception.product.notActive");
         }
 
         Map<String, String> metadataMap =
@@ -196,11 +200,11 @@ public class SellerProductServiceImpl implements SellerProductService {
             Map<String, String> existing = metadataValidator.parseStoredMetadata(v.getMetadata());
 
             if (metadataValidator.normalizeMetadata(existing).equals(normalizedMetadata)) {
-                throw new InvalidRequestException("Variation already exists");
+                throw new InvalidRequestException("exception.variation.exists");
             }
 
             if (!existing.keySet().equals(metadataMap.keySet())) {
-                throw new InvalidRequestException("Metadata structure mismatch");
+                throw new InvalidRequestException("exception.metadata.structure.mismatch");
             }
         });
 
@@ -252,15 +256,15 @@ public class SellerProductServiceImpl implements SellerProductService {
         User seller = getLoggedInUser();
 
         if (max <= 0 || max > 50) {
-            throw new InvalidRequestException("Max must be between 1 and 50");
+            throw new InvalidRequestException("exception.pagination.max.range");
         }
 
         if (offset < 0) {
-            throw new InvalidRequestException("Offset cannot be negative");
+            throw new InvalidRequestException("exception.pagination.offset.negative");
         }
 
         if (!ALLOWED_SORT_FIELDS.contains(sort)) {
-            throw new InvalidRequestException("Invalid sort field");
+            throw new InvalidRequestException("exception.sort.invalid");
         }
 
         Sort.Direction direction =
@@ -272,14 +276,14 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         if (productId != null) {
             Product product = productRepository.findById(productId)
-                    .orElseThrow(() -> new InvalidRequestException("Product not found"));
+                    .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
 
             if (!product.getSeller().getId().equals(seller.getId())) {
-                throw new UnauthorizedActionException("You are not allowed");
+                throw new UnauthorizedActionException("exception.action.notAllowed");
             }
 
             if (product.getIsDeleted()) {
-                throw new InvalidRequestException("Product is deleted");
+                throw new InvalidRequestException("exception.product.deleted");
             }
 
             return new PageImpl<>(
@@ -308,17 +312,17 @@ public class SellerProductServiceImpl implements SellerProductService {
         User seller = getLoggedInUser();
 
         if (max <= 0 || max > 50) {
-            throw new InvalidRequestException("Max must be between 1 and 50");
+            throw new InvalidRequestException("exception.pagination.max.range");
         }
 
         if (offset < 0) {
-            throw new InvalidRequestException("Offset cannot be negative");
+            throw new InvalidRequestException("exception.pagination.offset.negative");
         }
 
         List<String> allowedSortFields = List.of("id", "price", "quantityAvailable");
 
         if (!allowedSortFields.contains(sort)) {
-            throw new InvalidRequestException("Invalid sort field");
+            throw new InvalidRequestException("exception.sort.invalid");
         }
 
         Sort.Direction direction =
@@ -327,23 +331,23 @@ public class SellerProductServiceImpl implements SellerProductService {
         Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
 
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+                .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
 
         if (!product.getSeller().getId().equals(seller.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to view this product");
+            throw new UnauthorizedActionException("exception.product.view.unauthorized");
         }
 
         if (Boolean.TRUE.equals(product.getIsDeleted())) {
-            throw new InvalidRequestException("Product is deleted");
+            throw new InvalidRequestException("exception.product.deleted");
         }
 
         if (variationId != null) {
 
             ProductVariation variation = productVariationRepository.findById(variationId)
-                    .orElseThrow(() -> new InvalidRequestException("Variation not found"));
+                    .orElseThrow(() -> new InvalidRequestException("exception.variation.notFound"));
 
             if (!variation.getProduct().getId().equals(productId)) {
-                throw new InvalidRequestException("Variation does not belong to this product");
+                throw new InvalidRequestException("exception.variation.productMismatch");
             }
 
             return new PageImpl<>(
@@ -365,14 +369,14 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         User seller = getLoggedInUser();
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+                .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
 
         if (!product.getSeller().getId().equals(seller.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to delete this product");
+            throw new UnauthorizedActionException("exception.product.delete.unauthorized");
         }
 
         if (Boolean.TRUE.equals(product.getIsDeleted())) {
-            throw new InvalidRequestException("Product is already deleted");
+            throw new InvalidRequestException("exception.product.alreadyDeleted");
         }
 
         product.getVariations().forEach(variation -> {
@@ -392,14 +396,14 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         User seller = getLoggedInUser();
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new InvalidRequestException("Product not found"));
+                .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
 
         if (!product.getSeller().getId().equals(seller.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to update this product");
+            throw new UnauthorizedActionException("exception.product.update.unauthorized");
         }
 
         if (Boolean.TRUE.equals(product.getIsDeleted())) {
-            throw new InvalidRequestException("Product is deleted");
+            throw new InvalidRequestException("exception.product.deleted");
         }
 
         if (dto.getName() != null && !dto.getName().equals(product.getName())) {
@@ -413,7 +417,8 @@ public class SellerProductServiceImpl implements SellerProductService {
 
             if (exists) {
                 throw new InvalidRequestException(
-                        "Product already exists with same name, brand and category");
+                        "exception.product.duplicate"
+                );
             }
 
             product.setName(dto.getName());
@@ -454,20 +459,20 @@ public class SellerProductServiceImpl implements SellerProductService {
         User seller = getLoggedInUser();
 
         ProductVariation variation = productVariationRepository.findById(variationId)
-                .orElseThrow(() -> new InvalidRequestException("Variation not found"));
+                .orElseThrow(() -> new InvalidRequestException("exception.variation.notFound"));
 
         Product product = variation.getProduct();
 
         if (!product.getSeller().getId().equals(seller.getId())) {
-            throw new UnauthorizedActionException("You are not allowed to update this variation");
+            throw new UnauthorizedActionException("exception.variation.update.unauthorized");
         }
 
         if (Boolean.TRUE.equals(product.getIsDeleted())) {
-            throw new InvalidRequestException("Product is deleted");
+            throw new InvalidRequestException("exception.product.deleted");
         }
 
         if (!product.getIsActive()) {
-            throw new InvalidRequestException("Product is not active");
+            throw new InvalidRequestException("exception.product.notActive");
         }
 
         if (dto.getMetadata() != null) {
@@ -482,11 +487,11 @@ public class SellerProductServiceImpl implements SellerProductService {
                     Map<String, String> existing = metadataValidator.parseStoredMetadata(v.getMetadata());
 
                     if (metadataValidator.normalizeMetadata(existing).equals(normalizedMetadata)) {
-                        throw new InvalidRequestException("Another variation already exists with same metadata");
+                        throw new InvalidRequestException("exception.variation.duplicate");
                     }
 
                     if (!existing.keySet().equals(metadataMap.keySet())) {
-                        throw new InvalidRequestException("Metadata structure mismatch");
+                        throw new InvalidRequestException("exception.metadata.structure.mismatch");
                     }
                 }
             });
@@ -496,14 +501,14 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         if (dto.getPrice() != null) {
             if (dto.getPrice() <= 0) {
-                throw new InvalidRequestException("Price must be greater than 0");
+                throw new InvalidRequestException("exception.price.positive");
             }
             variation.setPrice(dto.getPrice());
         }
 
         if (dto.getQuantityAvailable() != null) {
             if (dto.getQuantityAvailable() < 0) {
-                throw new InvalidRequestException("Quantity cannot be negative");
+                throw new InvalidRequestException("exception.quantity.negative");
             }
             variation.setQuantityAvailable(dto.getQuantityAvailable());
         }

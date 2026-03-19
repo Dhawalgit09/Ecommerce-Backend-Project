@@ -6,12 +6,12 @@ import lombok.Data;
 @Data
 public class ResetPasswordRequestDto {
 
-    @NotBlank(message = "Token is required")
+    @NotBlank(message = "{validation.token.required}")
     private String token;
 
-    @NotBlank(message = "Password is required")
+    @NotBlank(message = "{validation.password.required}")
     private String password;
 
-    @NotBlank(message = "Confirm password is required")
+    @NotBlank(message = "{validation.confirmPassword.required}")
     private String confirmPassword;
 }

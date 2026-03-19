@@ -12,21 +12,21 @@ import lombok.Setter;
 @NoArgsConstructor
 public class AddressUpdateRequestDto {
 
-    @NotBlank(message = "Address line cannot be blank")
+    @NotBlank(message = "{validation.address.line.required}")
     private String addressLine;
 
-    @NotBlank(message = "City cannot be blank")
+    @NotBlank(message = "{validation.address.city.required}")
     private String city;
 
-    @NotBlank(message = "State cannot be blank")
+    @NotBlank(message = "{validation.address.state.required}")
     private String state;
 
-    @NotBlank(message = "Country cannot be blank")
+    @NotBlank(message = "{validation.address.country.required}")
     private String country;
 
-    @NotBlank(message = "Zip code cannot be blank")
+    @NotBlank(message = "{validation.address.zip.required}")
     private String zipCode;
 
-    @NotBlank(message = "Label cannot be blank")
+    @NotBlank(message = "{validation.address.label.required}")
     private String label;
 }

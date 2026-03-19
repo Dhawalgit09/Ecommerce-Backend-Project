@@ -9,10 +9,10 @@ import lombok.Setter;
 @Setter
 public class LoginRequestDto {
 
-    @Email(message = "Invalid email format")
-    @NotBlank(message = "Email cannot be empty")
+    @Email(message = "{validation.email.invalid}")
+    @NotBlank(message = "{validation.auth.email.required}")
     private String email;
 
-    @NotBlank(message = "Password cannot be empty")
+    @NotBlank(message = "{validation.auth.password.required}")
     private String password;
 }

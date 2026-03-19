@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 public class ResendActivationRequestDto {
 
-    @NotBlank(message = "Email cannot be empty")
-    @Email(message = "Invalid email format")
+    @NotBlank(message = "{validation.auth.email.required}")
+    @Email(message = "{validation.email.invalid}")
     private String email;
 }

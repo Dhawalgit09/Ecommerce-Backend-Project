@@ -13,16 +13,16 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UpdateSellerProfileRequestDto {
 
-    @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters")
+    @Size(min = 2, max = 50, message = "{validation.seller.firstName.size}")
     private String firstName;
 
-    @Size(min = 2, max = 50, message = "Last name must be between 2 and 50 characters")
+    @Size(min = 2, max = 50, message = "{validation.seller.lastName.size}")
     private String lastName;
 
-    @Size(min = 2, max = 100, message = "Company name must be between 2 and 100 characters")
+    @Size(min = 2, max = 100, message = "{validation.seller.companyName.size}")
     private String companyName;
 
-    @Pattern(regexp = "^[6-9]\\d{9}$", message = "Company contact must be a valid phone number")
+    @Pattern(regexp = "^[6-9]\\d{9}$", message = "{validation.seller.companyContact.invalid}")
     private String companyContact;
 
 }

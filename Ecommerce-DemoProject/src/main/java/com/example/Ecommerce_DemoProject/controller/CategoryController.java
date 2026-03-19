@@ -7,6 +7,7 @@ import com.example.Ecommerce_DemoProject.dto.category.CreateCategoryDto;
 import com.example.Ecommerce_DemoProject.dto.category.MetadataFieldCreateRequestDto;
 import com.example.Ecommerce_DemoProject.dto.category.UpdateCategoryDto;
 import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
 import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.SellerCategoryService;
@@ -26,15 +27,18 @@ public class CategoryController {
     private final AdminCategoryService adminCategoryService;
     private final SellerCategoryService sellerCategoryService;
     private final CustomerCategoryService customerCategoryService;
+    private final MessageResolver messageResolver;
 
     public CategoryController(
             AdminCategoryService adminCategoryService,
             SellerCategoryService sellerCategoryService,
-            CustomerCategoryService customerCategoryService
+            CustomerCategoryService customerCategoryService,
+            MessageResolver messageResolver
     ) {
         this.adminCategoryService = adminCategoryService;
         this.sellerCategoryService = sellerCategoryService;
         this.customerCategoryService = customerCategoryService;
+        this.messageResolver = messageResolver;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -72,7 +76,7 @@ public class CategoryController {
         UUID categoryId = adminCategoryService.addCategory(dto);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto("Category created successfully", categoryId,200, LocalDateTime.now())
+                new ApiDataResponseDto(messageResolver.getMessage("success.category.create"), categoryId,200, LocalDateTime.now())
         );
     }
 
@@ -110,7 +114,7 @@ public class CategoryController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Category updated successfully",
+                        messageResolver.getMessage("success.category.update"),
                         updatedId,
                         200,
                         LocalDateTime.now()
@@ -149,7 +153,7 @@ public class CategoryController {
                 customerCategoryService.getCategoryFilters(categoryId);
 
         return new ApiDataResponseDto(
-                "Filtering details fetched successfully",
+                messageResolver.getMessage("success.category.filter.fetch"),
                 response,
                 200,
                 LocalDateTime.now()

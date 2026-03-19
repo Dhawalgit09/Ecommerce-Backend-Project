@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.ImageStorageService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,14 @@ public class ImageStorageServiceImpl implements ImageStorageService {
             List.of("jpg", "jpeg", "png", "bmp");
 
     private final Path basePath;
+    private final MessageResolver messageResolver;
 
-    public ImageStorageServiceImpl(@Value("${app.images.base-path}") String basePath) {
+    public ImageStorageServiceImpl(
+            @Value("${app.images.base-path}") String basePath,
+            MessageResolver messageResolver
+    ) {
         this.basePath = Paths.get(basePath).toAbsolutePath().normalize();
+        this.messageResolver = messageResolver;
     }
 
     @Override
@@ -126,20 +132,20 @@ public class ImageStorageServiceImpl implements ImageStorageService {
                             + variationId + "/" + path.getFileName())
                     .toList();
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to read image files");
+            throw new InvalidRequestException("exception.image.read.files");
         }
     }
 
     @Override
     public void validateImage(MultipartFile image) {
         if (image == null || image.isEmpty()) {
-            throw new InvalidRequestException("Image file is required");
+            throw new InvalidRequestException("exception.image.required");
         }
 
         String extension = getExtension(image);
 
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
-            throw new InvalidRequestException("Invalid image format");
+            throw new InvalidRequestException("exception.image.format.invalid");
         }
     }
 
@@ -147,7 +153,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
         String originalFilename = image.getOriginalFilename();
 
         if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new InvalidRequestException("Invalid image format");
+            throw new InvalidRequestException("exception.image.format.invalid");
         }
 
         return originalFilename.substring(originalFilename.lastIndexOf('.') + 1)
@@ -158,7 +164,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
         try {
             Files.copy(image.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to save image file");
+            throw new InvalidRequestException("exception.image.save.failed");
         }
     }
 
@@ -166,7 +172,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
         try {
             Files.createDirectories(directory);
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to create image directory");
+            throw new InvalidRequestException("exception.image.directory.createFailed");
         }
     }
 
@@ -180,7 +186,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
                     .filter(path -> path.getFileName().toString().startsWith(prefix + "."))
                     .forEach(this::deleteFile);
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to update image file");
+            throw new InvalidRequestException("exception.image.update.failed");
         }
     }
 
@@ -197,7 +203,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
                     .findFirst()
                     .orElse(null);
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to read image file");
+            throw new InvalidRequestException("exception.image.read.file");
         }
     }
 
@@ -216,7 +222,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
 
             Files.deleteIfExists(directory);
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to update image files");
+            throw new InvalidRequestException("exception.image.update.files.failed");
         }
     }
 
@@ -224,7 +230,7 @@ public class ImageStorageServiceImpl implements ImageStorageService {
         try {
             Files.deleteIfExists(path);
         } catch (IOException ex) {
-            throw new InvalidRequestException("Unable to update image file");
+            throw new InvalidRequestException("exception.image.update.failed");
         }
     }
 }

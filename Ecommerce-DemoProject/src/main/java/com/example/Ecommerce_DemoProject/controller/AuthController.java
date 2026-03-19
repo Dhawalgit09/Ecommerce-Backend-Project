@@ -6,6 +6,7 @@ import com.example.Ecommerce_DemoProject.dto.auth.LoginResponseDto;
 import com.example.Ecommerce_DemoProject.dto.auth.RefreshTokenRequestDto;
 import com.example.Ecommerce_DemoProject.dto.auth.ResetPasswordRequestDto;
 import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -19,9 +20,11 @@ import java.time.LocalDateTime;
 public class AuthController {
 
     private final AuthService authService;
+    private final MessageResolver messageResolver;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, MessageResolver messageResolver) {
         this.authService = authService;
+        this.messageResolver = messageResolver;
     }
 
     @PostMapping("/login")
@@ -37,7 +40,7 @@ public class AuthController {
         authService.logout(request.getHeader("Authorization"));
         ApiResponseDto response =
                 new ApiResponseDto(
-                        "Logged out successfully",
+                        messageResolver.getMessage("success.auth.logout"),
                         200,
                         LocalDateTime.now()
                 );
@@ -60,7 +63,7 @@ public class AuthController {
 
         ApiResponseDto response =
                 new ApiResponseDto(
-                        "If the email exists, a password reset link has been sent",
+                        messageResolver.getMessage("success.auth.forgotPassword"),
                         200,
                         LocalDateTime.now()
                 );
@@ -77,7 +80,7 @@ public class AuthController {
 
         ApiResponseDto response =
                 new ApiResponseDto(
-                        "Password reset successfully",
+                        messageResolver.getMessage("success.auth.resetPassword"),
                         200,
                         LocalDateTime.now()
                 );

@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class ForgotPasswordRequestDto {
 
-    @NotBlank(message = "Email must not be blank")
-    @Email(message = "Invalid email format")
+    @NotBlank(message = "{validation.email.notBlank}")
+    @Email(message = "{validation.email.invalid}")
     private String email;
 }

@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.service.impl;
 import com.example.Ecommerce_DemoProject.entity.CategoryMetadataFieldValues;
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldValuesRepository;
 import com.example.Ecommerce_DemoProject.service.MetadataValidator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -18,13 +19,16 @@ public class MetadataValidatorImpl implements MetadataValidator {
 
     private final CategoryMetadataFieldValuesRepository repository;
     private final ObjectMapper objectMapper;
+    private final MessageResolver messageResolver;
 
     public MetadataValidatorImpl(
             CategoryMetadataFieldValuesRepository repository,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            MessageResolver messageResolver
     ) {
         this.repository = repository;
         this.objectMapper = objectMapper;
+        this.messageResolver = messageResolver;
     }
 
 
@@ -43,7 +47,7 @@ public class MetadataValidatorImpl implements MetadataValidator {
     private Map<String, String> validateParsedMetadata(Product product, Map<String, String> metadataMap) {
 
         if (metadataMap.isEmpty()) {
-            throw new InvalidRequestException("Metadata must contain at least one field");
+            throw new InvalidRequestException("exception.metadata.empty");
         }
 
         List<CategoryMetadataFieldValues> allowedFields =
@@ -67,11 +71,15 @@ public class MetadataValidatorImpl implements MetadataValidator {
             String value = entry.getValue().toLowerCase();
 
             if (!allowedMap.containsKey(key)) {
-                throw new InvalidRequestException("Invalid metadata field: " + key);
+                throw new InvalidRequestException(
+                        messageResolver.getMessage("exception.metadata.field.invalid", key)
+                );
             }
 
             if (!allowedMap.get(key).contains(value)) {
-                throw new InvalidRequestException("Invalid value for field: " + key);
+                throw new InvalidRequestException(
+                        messageResolver.getMessage("exception.metadata.value.invalid", key)
+                );
             }
         }
 
@@ -83,7 +91,7 @@ public class MetadataValidatorImpl implements MetadataValidator {
         try {
             return objectMapper.writeValueAsString(new TreeMap<>(metadataMap));
         } catch (JsonProcessingException ex) {
-            throw new InvalidRequestException("Invalid metadata format");
+            throw new InvalidRequestException("exception.metadata.format.invalid");
         }
     }
 
@@ -105,7 +113,7 @@ public class MetadataValidatorImpl implements MetadataValidator {
     private Map<String, String> convertRawMetadataMap(Map<String, Object> rawMap) {
 
         if (rawMap == null || rawMap.isEmpty()) {
-            throw new InvalidRequestException("Metadata must contain at least one field");
+            throw new InvalidRequestException("exception.metadata.empty");
         }
 
         Map<String, String> map = new TreeMap<>();
@@ -116,17 +124,17 @@ public class MetadataValidatorImpl implements MetadataValidator {
             Object rawValue = entry.getValue();
 
             if (key.isEmpty() || rawValue == null) {
-                throw new InvalidRequestException("Metadata key/value cannot be empty");
+                throw new InvalidRequestException("exception.metadata.keyValue.empty");
             }
 
             if (rawValue instanceof Map || rawValue instanceof Collection) {
-                throw new InvalidRequestException("Metadata values must be plain text or number");
+                throw new InvalidRequestException("exception.metadata.value.type.invalid");
             }
 
             String value = String.valueOf(rawValue).trim().toLowerCase();
 
             if (value.isEmpty()) {
-                throw new InvalidRequestException("Metadata key/value cannot be empty");
+                throw new InvalidRequestException("exception.metadata.keyValue.empty");
             }
 
             map.put(key, value);
@@ -138,7 +146,7 @@ public class MetadataValidatorImpl implements MetadataValidator {
     private Map<String, String> parseJsonMetadata(String metadata) {
 
         if (metadata == null || metadata.isBlank()) {
-            throw new InvalidRequestException("Metadata must be a valid JSON object");
+            throw new InvalidRequestException("exception.metadata.json.invalid");
         }
 
         Map<String, Object> rawMap;
@@ -150,7 +158,7 @@ public class MetadataValidatorImpl implements MetadataValidator {
                     }
             );
         } catch (Exception ex) {
-            throw new InvalidRequestException("Metadata must be a valid JSON object");
+            throw new InvalidRequestException("exception.metadata.json.invalid");
         }
 
         return convertRawMetadataMap(rawMap);
@@ -159,13 +167,13 @@ public class MetadataValidatorImpl implements MetadataValidator {
     private Map<String, String> parseLegacyMetadata(String metadata) {
 
         if (metadata == null || metadata.isBlank()) {
-            throw new InvalidRequestException("Invalid metadata format");
+            throw new InvalidRequestException("exception.metadata.format.invalid");
         }
 
         String cleanedMetadata = metadata.replaceAll("[{}]", "").trim();
 
         if (cleanedMetadata.isEmpty()) {
-            throw new InvalidRequestException("Invalid metadata format");
+            throw new InvalidRequestException("exception.metadata.format.invalid");
         }
 
         Map<String, String> map = new TreeMap<>();
@@ -177,14 +185,14 @@ public class MetadataValidatorImpl implements MetadataValidator {
                 String[] keyValue = pair.split("=");
 
                 if (keyValue.length != 2) {
-                    throw new InvalidRequestException("Invalid metadata format");
+                    throw new InvalidRequestException("exception.metadata.format.invalid");
                 }
 
                 String key = keyValue[0].trim().toLowerCase();
                 String value = keyValue[1].trim().toLowerCase();
 
                 if (key.isEmpty() || value.isEmpty()) {
-                    throw new InvalidRequestException("Metadata key/value cannot be empty");
+                    throw new InvalidRequestException("exception.metadata.keyValue.empty");
                 }
 
                 map.put(key, value);
@@ -192,7 +200,7 @@ public class MetadataValidatorImpl implements MetadataValidator {
         } catch (InvalidRequestException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw new InvalidRequestException("Invalid metadata format");
+            throw new InvalidRequestException("exception.metadata.format.invalid");
         }
 
         return map;

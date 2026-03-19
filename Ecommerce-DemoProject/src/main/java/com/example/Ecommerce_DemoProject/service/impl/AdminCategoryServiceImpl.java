@@ -13,6 +13,7 @@ import com.example.Ecommerce_DemoProject.entity.CategoryMetadataFieldValues;
 import com.example.Ecommerce_DemoProject.exception.CategoryNotFoundException;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
 import com.example.Ecommerce_DemoProject.exception.MetadataFieldAlreadyExistsException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldRepository;
 import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldValuesRepository;
 import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
@@ -33,17 +34,20 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final CategoryMetadataFieldValuesRepository categoryMetadataFieldValuesRepository;
+    private final MessageResolver messageResolver;
 
     public AdminCategoryServiceImpl(
             CategoryMetadataFieldRepository metadataFieldRepository,
             CategoryRepository categoryRepository,
             ProductRepository productRepository,
-            CategoryMetadataFieldValuesRepository categoryMetadataFieldValuesRepository
+            CategoryMetadataFieldValuesRepository categoryMetadataFieldValuesRepository,
+            MessageResolver messageResolver
     ) {
         this.metadataFieldRepository = metadataFieldRepository;
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.categoryMetadataFieldValuesRepository = categoryMetadataFieldValuesRepository;
+        this.messageResolver = messageResolver;
     }
 
     @Override
@@ -54,7 +58,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         if (metadataFieldRepository.findByNameIgnoreCase(fieldName).isPresent()) {
             throw new MetadataFieldAlreadyExistsException(
-                    "Metadata field with name '" + fieldName + "' already exists"
+                    messageResolver.getMessage("exception.metadata.field.exists", fieldName)
             );
         }
 
@@ -81,15 +85,15 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         if (order == null) order = "asc";
 
         if (max <= 0 || max > 50)
-            throw new InvalidRequestException("Max must be between 1 and 50");
+            throw new InvalidRequestException("exception.pagination.max.range");
 
         if (offset < 0)
-            throw new InvalidRequestException("Offset cannot be negative");
+            throw new InvalidRequestException("exception.pagination.offset.negative");
 
         Set<String> allowedSortFields = Set.of("id", "name");
 
         if (!allowedSortFields.contains(sort))
-            throw new InvalidRequestException("Invalid sort field");
+            throw new InvalidRequestException("exception.sort.invalid");
 
         Sort.Direction direction;
 
@@ -98,7 +102,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         else if (order.equalsIgnoreCase("desc"))
             direction = Sort.Direction.DESC;
         else
-            throw new InvalidRequestException("Order must be asc or desc");
+            throw new InvalidRequestException("exception.order.invalid");
 
         Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
 
@@ -135,14 +139,14 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         if (dto.getParentCategoryId() != null) {
 
             parentCategory = categoryRepository.findById(dto.getParentCategoryId())
-                    .orElseThrow(() -> new InvalidRequestException("Parent category not found"));
+                    .orElseThrow(() -> new InvalidRequestException("exception.category.parent.notFound"));
 
             if (parentCategory.getName().equalsIgnoreCase(name)) {
-                throw new RuntimeException("Category name cannot be same as its parent category");
+                throw new InvalidRequestException("exception.category.name.sameAsParent");
             }
 
             if (productRepository.existsByCategory_Id(parentCategory.getId())) {
-                throw new InvalidRequestException("Parent category already has products");
+                throw new InvalidRequestException("exception.category.parent.hasProducts");
             }
         }
 
@@ -150,14 +154,14 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
             categoryRepository.findByNameAndParentCategoryIsNull(name)
                     .ifPresent(c -> {
-                        throw new InvalidRequestException("Category already exists at root level");
+                        throw new InvalidRequestException("exception.category.root.exists");
                     });
 
         } else {
 
             categoryRepository.findByNameAndParentCategory_Id(name, parentCategory.getId())
                     .ifPresent(c -> {
-                        throw new InvalidRequestException("Category already exists under this parent");
+                        throw new InvalidRequestException("exception.category.child.exists");
                     });
         }
 
@@ -180,13 +184,15 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
             UUID categoryId) {
 
         if (max <= 0 || offset < 0) {
-            throw new InvalidRequestException("Invalid pagination parameters");
+            throw new InvalidRequestException("exception.pagination.invalid");
         }
 
         List<String> allowedFields = Arrays.asList("id", "name");
 
         if (!allowedFields.contains(sort)) {
-            throw new InvalidRequestException("Invalid sort field: " + sort);
+            throw new InvalidRequestException(
+                    messageResolver.getMessage("exception.sort.invalid.field", sort)
+            );
         }
 
         Sort.Direction direction =
@@ -199,7 +205,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
             Category category = categoryRepository.findById(categoryId)
                     .orElseThrow(() ->
-                            new CategoryNotFoundException("Category not found"));
+                            new CategoryNotFoundException("exception.category.notFound"));
 
             CategoryResponseDto dto = new CategoryResponseDto();
 
@@ -293,18 +299,18 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new CategoryNotFoundException("Category not found"));
+                        new CategoryNotFoundException("exception.category.notFound"));
 
         String newName = dto.getName().trim().toLowerCase();
 
         if (category.getName().equalsIgnoreCase(newName)) {
-            throw new InvalidRequestException("Category name is same as the existing name");
+            throw new InvalidRequestException("exception.category.name.sameAsExisting");
         }
         Category parent = category.getParentCategory();
 
         if (parent != null && parent.getName().equalsIgnoreCase(newName)) {
             throw new InvalidRequestException(
-                    "Category name cannot be same as its parent category"
+                    "exception.category.name.sameAsParent"
             );
         }
 
@@ -315,7 +321,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
                         if (!existing.getId().equals(categoryId)) {
                             throw new InvalidRequestException(
-                                    "Category already exists at root level"
+                                    "exception.category.root.exists"
                             );
                         }
                     });
@@ -328,7 +334,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
                         if (!existing.getId().equals(categoryId)) {
                             throw new InvalidRequestException(
-                                    "Category already exists under this parent"
+                                    "exception.category.child.exists"
                             );
                         }
                     });
@@ -347,22 +353,22 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() ->
-                        new CategoryNotFoundException("Category not found"));
+                        new CategoryNotFoundException("exception.category.notFound"));
 
         CategoryMetadataField metadataField =
                 metadataFieldRepository.findById(dto.getMetadataFieldId())
                         .orElseThrow(() ->
-                                new InvalidRequestException("Metadata field not found"));
+                                new InvalidRequestException("exception.metadata.field.notFound"));
 
         if(category.getChildren() != null && !category.getChildren().isEmpty()){
             throw new InvalidRequestException(
-                    "Metadata can only be assigned to leaf categories"
+                    "exception.metadata.leafCategory.only"
             );
         }
         List<String> values = dto.getValues();
 
         if (values == null || values.isEmpty()) {
-            throw new InvalidRequestException("At least one value must be provided");
+            throw new InvalidRequestException("exception.metadata.values.required");
         }
 
         List<String> cleanedValues = values.stream()
@@ -371,7 +377,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
                 .peek(v -> {
                     if (v.contains(",")) {
                         throw new InvalidRequestException(
-                                "Value cannot contain comma"
+                                "exception.metadata.value.comma"
                         );
                     }
                 })
@@ -379,13 +385,13 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
                 .toList();
 
         if (cleanedValues.isEmpty()) {
-            throw new InvalidRequestException("Values cannot be empty");
+            throw new InvalidRequestException("exception.metadata.values.empty");
         }
 
         Set<String> uniqueValues = new HashSet<>(cleanedValues);
 
         if (uniqueValues.size() != cleanedValues.size()) {
-            throw new InvalidRequestException("Values must be unique");
+            throw new InvalidRequestException("exception.metadata.values.unique");
         }
 
         if (categoryMetadataFieldValuesRepository
@@ -393,7 +399,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
                 .isPresent()) {
 
             throw new InvalidRequestException(
-                    "Metadata field already assigned to this category"
+                    "exception.metadata.field.alreadyAssigned"
             );
         }
 

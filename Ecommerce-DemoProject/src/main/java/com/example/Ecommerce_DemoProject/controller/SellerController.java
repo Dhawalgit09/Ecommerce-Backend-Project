@@ -8,6 +8,7 @@ import com.example.Ecommerce_DemoProject.dto.seller.SellerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterResponseDto;
 import com.example.Ecommerce_DemoProject.dto.seller.UpdateSellerProfileRequestDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.SellerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -28,9 +29,11 @@ import java.util.UUID;
 public class SellerController {
 
     private final SellerService sellerService;
+    private final MessageResolver messageResolver;
 
-    public SellerController(SellerService sellerService) {
+    public SellerController(SellerService sellerService, MessageResolver messageResolver) {
         this.sellerService = sellerService;
+        this.messageResolver = messageResolver;
     }
 
     @PostMapping("/register")
@@ -68,7 +71,7 @@ public class SellerController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Profile updated successfully",
+                        messageResolver.getMessage("success.profile.update"),
                         updatedFields,
                         200,
                         LocalDateTime.now()
@@ -86,7 +89,7 @@ public class SellerController {
         sellerService.updatePassword(authentication.getName(), dto,token);
 
         return ResponseEntity.ok(
-                new ApiResponseDto("Password updated successfully",200,LocalDateTime.now())
+                new ApiResponseDto(messageResolver.getMessage("success.password.update"),200,LocalDateTime.now())
         );
     }
 
@@ -100,7 +103,7 @@ public class SellerController {
         sellerService.updateAddress(addressId, dto, authentication);
         System.out.println("Entered Controller");
         return ResponseEntity.ok(
-                new ApiResponseDto("Address updated successfully",200,LocalDateTime.now())
+                new ApiResponseDto(messageResolver.getMessage("success.address.update"),200,LocalDateTime.now())
         );
     }
 

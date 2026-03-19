@@ -6,6 +6,7 @@ import com.example.Ecommerce_DemoProject.entity.Category;
 import com.example.Ecommerce_DemoProject.entity.Product;
 import com.example.Ecommerce_DemoProject.entity.ProductVariation;
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductVariationRepository;
@@ -35,6 +36,7 @@ public class AdminProductServiceImpl implements AdminProductService {
     private final EmailService emailService;
     private final MetadataValidator metadataValidator;
     private final ImageStorageService imageStorageService;
+    private final MessageResolver messageResolver;
 
     public AdminProductServiceImpl(
             ProductRepository productRepository,
@@ -43,7 +45,8 @@ public class AdminProductServiceImpl implements AdminProductService {
             UserRepository userRepository,
             EmailService emailService,
             MetadataValidator metadataValidator,
-            ImageStorageService imageStorageService
+            ImageStorageService imageStorageService,
+            MessageResolver messageResolver
     ) {
         this.productRepository = productRepository;
         this.productVariationRepository = productVariationRepository;
@@ -52,6 +55,7 @@ public class AdminProductServiceImpl implements AdminProductService {
         this.emailService = emailService;
         this.metadataValidator = metadataValidator;
         this.imageStorageService = imageStorageService;
+        this.messageResolver = messageResolver;
     }
 
     private ProductVariationResponseDto mapVariation(ProductVariation v) {
@@ -114,18 +118,18 @@ public class AdminProductServiceImpl implements AdminProductService {
             UUID sellerId
     ) {
 
-        if (max <= 0) throw new InvalidRequestException("Max must be > 0");
-        if (offset < 0) throw new InvalidRequestException("Offset cannot be negative");
+        if (max <= 0) throw new InvalidRequestException("exception.pagination.max.positive");
+        if (offset < 0) throw new InvalidRequestException("exception.pagination.offset.negative");
 
         if (sort == null || sort.isBlank()) sort = "id";
 
         List<String> allowedSort = List.of("id", "name", "brand");
         if (!allowedSort.contains(sort)) {
-            throw new InvalidRequestException("Invalid sort field");
+            throw new InvalidRequestException("exception.sort.invalid");
         }
 
         if (order == null || (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))) {
-            throw new InvalidRequestException("Order must be asc or desc");
+            throw new InvalidRequestException("exception.order.invalid");
         }
 
         Sort.Direction direction =
@@ -139,19 +143,21 @@ public class AdminProductServiceImpl implements AdminProductService {
             boolean exists = userRepository.existsById(sellerId);
 
             if (!exists) {
-                throw new InvalidRequestException("Seller not found with id: " + sellerId);
+                throw new InvalidRequestException(
+                        messageResolver.getMessage("exception.seller.notFound.id", sellerId)
+                );
             }
         }
 
         if (productId != null) {
             Product product = productRepository.findById(productId)
-                    .orElseThrow(() -> new InvalidRequestException("Product not found"));
+                    .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
 
             if (sellerId != null &&
                     (product.getSeller() == null ||
                             !product.getSeller().getId().equals(sellerId))) {
 
-                throw new InvalidRequestException("Product does not belong to given seller");
+                throw new InvalidRequestException("exception.product.sellerMismatch");
             }
 
             return List.of(mapProduct(product));
@@ -159,7 +165,7 @@ public class AdminProductServiceImpl implements AdminProductService {
 
         if (categoryId != null) {
             Category category = categoryRepository.findById(categoryId)
-                    .orElseThrow(() -> new InvalidRequestException("Category not found"));
+                    .orElseThrow(() -> new InvalidRequestException("exception.category.notFound"));
 
             List<UUID> categoryIds = getLeafCategories(category)
                     .stream().map(Category::getId).toList();
@@ -190,15 +196,17 @@ public class AdminProductServiceImpl implements AdminProductService {
     public void activateDeactivateProduct(UUID productId, boolean active) {
 
         if (productId == null) {
-            throw new InvalidRequestException("Product ID cannot be null");
+            throw new InvalidRequestException("exception.product.id.null");
         }
 
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new InvalidRequestException("Product not found with id: " + productId));
+                .orElseThrow(() -> new InvalidRequestException(
+                        messageResolver.getMessage("exception.product.notFound.id", productId)
+                ));
 
         if (Boolean.TRUE.equals(product.getIsActive()) == active) {
             throw new InvalidRequestException(
-                    active ? "Product is already active" : "Product is already inactive"
+                    active ? "exception.product.alreadyActive" : "exception.product.alreadyInactive"
             );
         }
 
@@ -211,7 +219,7 @@ public class AdminProductServiceImpl implements AdminProductService {
 
             if (!hasActiveVariation) {
                 throw new InvalidRequestException(
-                        "Cannot activate product without at least one active variation"
+                        "exception.product.activate.noActiveVariation"
                 );
             }
         }

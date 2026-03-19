@@ -8,7 +8,7 @@ import java.util.UUID;
 @Data
 public class CreateCategoryDto {
 
-    @NotBlank(message = "Category name cannot be blank")
+    @NotBlank(message = "{validation.category.name.blank}")
     private String name;
 
     private UUID parentCategoryId;

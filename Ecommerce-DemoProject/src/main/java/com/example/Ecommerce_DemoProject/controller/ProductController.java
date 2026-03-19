@@ -10,6 +10,7 @@ import com.example.Ecommerce_DemoProject.dto.product.ProductVariationResponseDto
 import com.example.Ecommerce_DemoProject.dto.product.ProductWithCategoryResponseDto;
 import com.example.Ecommerce_DemoProject.dto.product.UpdateProductRequestDto;
 import com.example.Ecommerce_DemoProject.dto.product.UpdateProductVariationRequestDto;
+import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.AdminProductService;
 import com.example.Ecommerce_DemoProject.service.CustomerCategoryService;
 import com.example.Ecommerce_DemoProject.service.CustomerProductService;
@@ -33,15 +34,18 @@ public class ProductController {
     private final SellerProductService sellerProductService;
     private final CustomerProductService customerProductService;
     private final AdminProductService adminProductService;
+    private final MessageResolver messageResolver;
 
     public ProductController(
             SellerProductService sellerProductService,
             CustomerProductService customerProductService,
-            AdminProductService adminProductService
+            AdminProductService adminProductService,
+            MessageResolver messageResolver
     ) {
         this.sellerProductService = sellerProductService;
         this.customerProductService = customerProductService;
         this.adminProductService = adminProductService;
+        this.messageResolver = messageResolver;
     }
 
     @PreAuthorize("hasRole('SELLER')")
@@ -52,7 +56,7 @@ public class ProductController {
         ProductResponseDto response = sellerProductService.addProduct(dto);
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Product Added successfully",response,200, LocalDateTime.now()));
+                        messageResolver.getMessage("success.product.add"),response,200, LocalDateTime.now()));
     }
 
     @PreAuthorize("hasRole('SELLER')")
@@ -66,7 +70,7 @@ public class ProductController {
                 sellerProductService.addVariation(dto, primaryImage, secondaryImages);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto("Product Variation Added Successfully",response,200,LocalDateTime.now()));
+                new ApiDataResponseDto(messageResolver.getMessage("success.product.variation.add"),response,200,LocalDateTime.now()));
     }
 
     @PreAuthorize("hasRole('SELLER')")
@@ -87,7 +91,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Products fetched successfully",
+                        messageResolver.getMessage("success.products.fetch"),
                         response.getContent(),
                         200,
                         LocalDateTime.now()
@@ -113,7 +117,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Product variations fetched successfully",
+                        messageResolver.getMessage("success.product.variations.fetch"),
                         response.getContent(),
                         200,
                         LocalDateTime.now()
@@ -130,7 +134,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiResponseDto(
-                        "Product Deleted Successfully",
+                        messageResolver.getMessage("success.product.delete"),
                         200,
                         LocalDateTime.now()
                 )
@@ -148,7 +152,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Product updated successfully",
+                        messageResolver.getMessage("success.product.update"),
                         response,
                         200,
                         LocalDateTime.now()
@@ -175,7 +179,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Product variation updated successfully",
+                        messageResolver.getMessage("success.product.variation.update"),
                         response,
                         200,
                         LocalDateTime.now()
@@ -193,7 +197,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Product fetched successfully",
+                        messageResolver.getMessage("success.product.fetch"),
                         response,
                         200,
                         LocalDateTime.now()
@@ -216,7 +220,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Products fetched successfully",
+                        messageResolver.getMessage("success.products.fetch"),
                         response,
                         200,
                         LocalDateTime.now()
@@ -239,7 +243,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Similar products fetched successfully",
+                        messageResolver.getMessage("success.products.similar.fetch"),
                         response,
                         200,
                         LocalDateTime.now()
@@ -265,7 +269,7 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiDataResponseDto(
-                        "Admin products fetched successfully",
+                        messageResolver.getMessage("success.admin.products.fetch"),
                         response,
                         200,
                         LocalDateTime.now()
@@ -284,7 +288,8 @@ public class ProductController {
 
         return ResponseEntity.ok(
                 new ApiResponseDto(
-                        active ? "Product activated successfully" : "Product deactivated successfully",
+                        active ? messageResolver.getMessage("success.product.activate")
+                                : messageResolver.getMessage("success.product.deactivate"),
                         200,
                         LocalDateTime.now()
                 )

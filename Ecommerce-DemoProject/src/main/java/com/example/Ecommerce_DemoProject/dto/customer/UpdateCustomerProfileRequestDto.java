@@ -7,12 +7,12 @@ import lombok.Data;
 @Data
 public class UpdateCustomerProfileRequestDto {
 
-    @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters")
+    @Size(min = 2, max = 50, message = "{validation.customer.firstName.size}")
     private String firstName;
 
-    @Size(min = 2, max = 50, message = "Last name must be between 2 and 50 characters")
+    @Size(min = 2, max = 50, message = "{validation.customer.lastName.size}")
     private String lastName;
 
-    @Pattern(regexp = "^[0-9]{10}$", message = "Contact must be a valid 10 digit number")
+    @Pattern(regexp = "^[0-9]{10}$", message = "{validation.customer.contact.invalid}")
     private String contact;
 }
