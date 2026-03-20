@@ -37,7 +37,6 @@ public class CustomerRegisterRequestDto {
     @Size(min = 2, max = 50, message = "{validation.customer.firstName.size}")
     private String firstName;
 
-    @NotBlank(message = "{validation.customer.lastName.required}")
     @Size(min = 2, max = 50, message = "{validation.customer.lastName.size}")
     private String lastName;
 }

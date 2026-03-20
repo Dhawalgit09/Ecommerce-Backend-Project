@@ -3,6 +3,8 @@ package com.example.Ecommerce_DemoProject.exception;
 import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.common.ErrorResponseDto;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,6 +21,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger logger =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     private final MessageResolver messageResolver;
 
     public GlobalExceptionHandler(MessageResolver messageResolver) {
@@ -29,6 +34,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleBusinessException(
             BusinessException ex
     ) {
+        logWarn(ex);
         ErrorResponseDto error = new ErrorResponseDto(
                 messageResolver.resolveExceptionMessage(ex),
                 HttpStatus.BAD_REQUEST.value(),
@@ -44,6 +50,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleValidationException(
             MethodArgumentNotValidException ex
     ) {
+        logger.warn(
+                "Validation failed: fieldErrorCount={}",
+                ex.getBindingResult().getFieldErrorCount()
+        );
 
         Map<String, String> validationErrors = new HashMap<>();
 
@@ -66,6 +76,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidEmailException.class)
     public ResponseEntity<ErrorResponseDto> handleInvalidEmail(InvalidEmailException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.NOT_FOUND;
 
@@ -81,6 +92,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccountNotActivatedException.class)
     public ResponseEntity<ErrorResponseDto> handleAccountNotActivated(AccountNotActivatedException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.FORBIDDEN;
 
@@ -96,6 +108,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccountLockedException.class)
     public ResponseEntity<ErrorResponseDto> handleAccountLocked(AccountLockedException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.LOCKED;
 
@@ -111,6 +124,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidPasswordException.class)
     public ResponseEntity<ErrorResponseDto> handleInvalidPassword(InvalidPasswordException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.UNAUTHORIZED;
 
@@ -126,6 +140,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnauthorizedRoleException.class)
     public ResponseEntity<ErrorResponseDto> handleUnauthorizedRole(UnauthorizedRoleException ex) {
+        logWarn(ex);
 
         ErrorResponseDto error = new ErrorResponseDto(
                 messageResolver.resolveExceptionMessage(ex),
@@ -139,6 +154,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
     public ResponseEntity<?> handleUnauthorized(AuthenticationCredentialsNotFoundException ex) {
+        logWarn(ex);
 
         Map<String, Object> response = new HashMap<>();
         response.put("status", 401);
@@ -149,6 +165,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorResponseDto> handleInvalidToken(InvalidTokenException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.UNAUTHORIZED;
 
@@ -164,6 +181,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TokenAlreadyLoggedOutException.class)
     public ResponseEntity<ErrorResponseDto> handleTokenAlreadyLoggedOut(TokenAlreadyLoggedOutException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.UNAUTHORIZED;
 
@@ -179,6 +197,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CustomerNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleCustomerNotFound(CustomerNotFoundException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.NOT_FOUND;
 
@@ -194,6 +213,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponseDto> handleTypeMismatch(Exception ex) {
+        logWarn(ex);
 
         ErrorResponseDto error = new ErrorResponseDto(
                 messageResolver.getMessage("error.request.parameter.invalid"),
@@ -222,6 +242,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(SellerNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleSellerNotFound(SellerNotFoundException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.NOT_FOUND;
 
@@ -237,6 +258,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AddressNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleAddressNotFound(AddressNotFoundException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.NOT_FOUND;
 
@@ -253,6 +275,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CompanyContactAlreadyExistsException.class)
     public ResponseEntity<ErrorResponseDto> handleCompanyContactAlreadyExistsException(
             CompanyContactAlreadyExistsException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.CONFLICT;
 
@@ -270,6 +293,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleUserAlreadyDeletedException(
             UserAlreadyDeletedException ex
     ) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.GONE;
 
@@ -287,6 +311,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleunauthorizedAccess(
             UnauthorizedActionException ex
     ) {
+        logWarn(ex);
 
         ErrorResponseDto error = new ErrorResponseDto(
                 messageResolver.resolveExceptionMessage(ex),
@@ -302,6 +327,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ContactAlreadyExistsException.class)
     public ResponseEntity<ErrorResponseDto> handleContactAlreadyExistsException(
             ContactAlreadyExistsException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.CONFLICT;
 
@@ -319,6 +345,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleGenericException(
             Exception ex
     ) {
+        logger.error("Unhandled exception", ex);
         ErrorResponseDto error = new ErrorResponseDto(
                 messageResolver.getMessage("error.generic"),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
@@ -332,6 +359,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponseDto> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException ex) {
+        logWarn(ex);
 
         ErrorResponseDto response = new ErrorResponseDto(
                 messageResolver.getMessage("error.request.body.invalid"),
@@ -345,6 +373,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CategoryNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleInvalidEmail(CategoryNotFoundException ex) {
+        logWarn(ex);
 
         HttpStatus status = HttpStatus.NOT_FOUND;
 
@@ -361,6 +390,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponseDto> handleMissingParams(
             MissingServletRequestParameterException ex) {
+        logger.warn("Missing request parameter: {}", ex.getParameterName());
 
         return new ResponseEntity<>(
                 new ErrorResponseDto(
@@ -379,6 +409,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponseDto> handleNoResourceFoundException(
             NoResourceFoundException ex) {
+        logger.warn("No resource found: {}", ex.getResourcePath());
 
         return ResponseEntity.status(400).body(
                 new ApiResponseDto(
@@ -386,6 +417,14 @@ public class GlobalExceptionHandler {
                         400,
                         LocalDateTime.now()
                 )
+        );
+    }
+
+    private void logWarn(Exception ex) {
+        logger.warn(
+                "Handled exception: type={} message={}",
+                ex.getClass().getSimpleName(),
+                ex.getMessage()
         );
     }
 }

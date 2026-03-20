@@ -5,6 +5,8 @@ import com.example.Ecommerce_DemoProject.entity.Role;
 import com.example.Ecommerce_DemoProject.entity.User;
 import com.example.Ecommerce_DemoProject.repository.RoleRepository;
 import com.example.Ecommerce_DemoProject.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +15,9 @@ import org.springframework.stereotype.Component;
 @Component
 @Order(2)
 public class AdminBootstrap implements CommandLineRunner {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(AdminBootstrap.class);
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -34,6 +39,7 @@ public class AdminBootstrap implements CommandLineRunner {
         String adminEmail = "dhawalsrivastava2583@gmail.com";
 
         if (userRepository.findByEmail(adminEmail).isPresent()) {
+            logger.info("Default admin user already exists");
             return;
         }
 
@@ -55,5 +61,6 @@ public class AdminBootstrap implements CommandLineRunner {
         admin.getRoles().add(adminRole);
 
         userRepository.save(admin);
+        logger.info("Default admin user created");
     }
 }
