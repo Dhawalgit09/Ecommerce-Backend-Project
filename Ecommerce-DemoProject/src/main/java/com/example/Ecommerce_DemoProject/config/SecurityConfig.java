@@ -1,6 +1,7 @@
 package com.example.Ecommerce_DemoProject.config;
 
 import com.example.Ecommerce_DemoProject.security.CustomAuthenticationEntryPoint;
+import com.example.Ecommerce_DemoProject.security.CustomAccessDeniedHandler;
 import com.example.Ecommerce_DemoProject.security.CustomUserDetailsService;
 import org.springframework.context.annotation.*;
 import org.springframework.security.authentication.*;
@@ -28,6 +29,7 @@ public class SecurityConfig {
     private final JwtUtil jwtUtil;
     private final BlacklistedTokenRepository blacklistedTokenRepository;
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
+    private final CustomAccessDeniedHandler customAccessDeniedHandler;
     private final MessageResolver messageResolver;
 
     public SecurityConfig(
@@ -35,12 +37,14 @@ public class SecurityConfig {
             JwtUtil jwtUtil,
             BlacklistedTokenRepository blacklistedTokenRepository,
             CustomAuthenticationEntryPoint customAuthenticationEntryPoint,
+            CustomAccessDeniedHandler customAccessDeniedHandler,
             MessageResolver messageResolver
     ) {
         this.userDetailsService = userDetailsService;
         this.jwtUtil = jwtUtil;
         this.blacklistedTokenRepository = blacklistedTokenRepository;
         this.customAuthenticationEntryPoint = customAuthenticationEntryPoint;
+        this.customAccessDeniedHandler = customAccessDeniedHandler;
         this.messageResolver = messageResolver;
     }
 
@@ -73,7 +77,10 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(customAuthenticationEntryPoint))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(customAuthenticationEntryPoint)
+                        .accessDeniedHandler(customAccessDeniedHandler)
+                )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )

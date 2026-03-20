@@ -1,7 +1,11 @@
 package com.example.Ecommerce_DemoProject.security;
 
-import com.example.Ecommerce_DemoProject.exception.InvalidTokenException;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.UnsupportedJwtException;
+import io.jsonwebtoken.security.SignatureException;
 import com.example.Ecommerce_DemoProject.repository.BlacklistedTokenRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -39,35 +43,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain)
             throws ServletException, IOException {
-        System.out.println("JWT Filter Executing for: " + request.getRequestURI());
         final String authHeader = request.getHeader("Authorization");
 
         String email = null;
         String token = null;
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-//            System.out.println("entering haha ");
-
             token = authHeader.substring(7);
-            System.out.println("Token received: " + token);
             if (blacklistedTokenRepository.existsByToken(token)) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json");
-
-                response.getWriter().write("""
-                {
-                    "status": 401,
-                    "message": "%s"
-                }
-                """.formatted(messageResolver.getMessage("error.token.loggedOut")));
+                writeUnauthorizedResponse(response, "error.token.loggedOut");
                 return;
             }
 
-            if (jwtUtil.validateToken(token)) {
+            try {
                 email = jwtUtil.extractEmail(token);
-                System.out.println("Email extracted: " + email);
-            } else {
-                System.out.println("Token validation failed");
+            } catch (ExpiredJwtException ex) {
+                writeUnauthorizedResponse(response, "error.token.expired");
+                return;
+            } catch (MalformedJwtException |
+                     SignatureException |
+                     UnsupportedJwtException |
+                     IllegalArgumentException ex) {
+                writeUnauthorizedResponse(response, "error.token.invalid");
+                return;
+            } catch (JwtException ex) {
+                writeUnauthorizedResponse(response, "error.token.invalid");
+                return;
             }
         }
         if (email != null &&
@@ -82,7 +83,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             null,
                             userDetails.getAuthorities()
                     );
-            System.out.println(userDetails.getAuthorities());
             authToken.setDetails(
                     new WebAuthenticationDetailsSource()
                             .buildDetails(request)
@@ -93,17 +93,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         if (authHeader != null && !authHeader.startsWith("Bearer ")) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("""
-                        {
-                          "status": 401,
-                          "message": "%s"
-                        }
-                    """.formatted(messageResolver.getMessage("error.auth.header.invalid")));
+            writeUnauthorizedResponse(response, "error.auth.header.invalid");
             return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void writeUnauthorizedResponse(HttpServletResponse response, String messageKey)
+            throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.getWriter().write("""
+                {
+                  "status": 401,
+                  "message": "%s"
+                }
+                """.formatted(messageResolver.getMessage(messageKey)));
     }
 }
