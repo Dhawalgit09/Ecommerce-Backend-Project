@@ -8,6 +8,7 @@ import com.example.Ecommerce_DemoProject.dto.seller.SellerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterResponseDto;
 import com.example.Ecommerce_DemoProject.dto.seller.UpdateSellerProfileRequestDto;
+import com.example.Ecommerce_DemoProject.exception.InvalidTokenException;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.SellerService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -85,7 +86,13 @@ public class SellerController {
             @Valid @RequestBody UpdatePasswordDto dto,
             Authentication authentication, HttpServletRequest request
     ) {
-        String token = request.getHeader("Authorization").substring(7);
+        String authorizationHeader = request.getHeader("Authorization");
+
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            throw new InvalidTokenException("exception.token.authorization.missing");
+        }
+
+        String token = authorizationHeader.substring(7);
         sellerService.updatePassword(authentication.getName(), dto,token);
 
         return ResponseEntity.ok(

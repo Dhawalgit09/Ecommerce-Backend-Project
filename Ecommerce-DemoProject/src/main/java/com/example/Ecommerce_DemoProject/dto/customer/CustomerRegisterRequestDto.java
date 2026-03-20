@@ -3,6 +3,7 @@ package com.example.Ecommerce_DemoProject.dto.customer;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,8 +34,10 @@ public class CustomerRegisterRequestDto {
     private String confirmPassword;
 
     @NotBlank(message = "{validation.customer.firstName.required}")
+    @Size(min = 2, max = 50, message = "{validation.customer.firstName.size}")
     private String firstName;
 
     @NotBlank(message = "{validation.customer.lastName.required}")
+    @Size(min = 2, max = 50, message = "{validation.customer.lastName.size}")
     private String lastName;
 }

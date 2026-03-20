@@ -76,7 +76,7 @@ public class SellerProductServiceImpl implements SellerProductService {
         String email = authentication.getName(); // usually email/username
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("exception.user.notFound.simple"));
+                .orElseThrow(() -> new InvalidRequestException("exception.user.notFound.simple"));
     }
 
     private ProductWithCategoryResponseDto mapToDto(Product product) {
@@ -107,6 +107,9 @@ public class SellerProductServiceImpl implements SellerProductService {
     public ProductResponseDto addProduct(AddProductRequestDto dto) {
 
         User seller = getLoggedInUser();
+        String normalizedName = dto.getName().trim();
+        String normalizedBrand = dto.getBrand().trim();
+        String normalizedDescription = dto.getDescription() == null ? null : dto.getDescription().trim();
 
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() ->
@@ -119,8 +122,8 @@ public class SellerProductServiceImpl implements SellerProductService {
         }
 
         boolean productExists = productRepository.existsByNameAndBrandAndCategoryAndSeller(
-                dto.getName(),
-                dto.getBrand(),
+                normalizedName,
+                normalizedBrand,
                 category,
                 seller
         );
@@ -133,9 +136,9 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         Product product = new Product();
 
-        product.setName(dto.getName());
-        product.setBrand(dto.getBrand());
-        product.setDescription(dto.getDescription());
+        product.setName(normalizedName);
+        product.setBrand(normalizedBrand);
+        product.setDescription(normalizedDescription);
         product.setCategory(category);
         product.setSeller(seller);
 
@@ -252,14 +255,28 @@ public class SellerProductServiceImpl implements SellerProductService {
             throw new InvalidRequestException("exception.pagination.offset.negative");
         }
 
-        if (!ALLOWED_SORT_FIELDS.contains(sort)) {
+        String normalizedSort = sort == null ? null : sort.trim();
+        String normalizedOrder = order == null ? null : order.trim();
+
+        if (normalizedSort == null || normalizedSort.isBlank() || !ALLOWED_SORT_FIELDS.contains(normalizedSort)) {
             throw new InvalidRequestException("exception.sort.invalid");
         }
 
-        Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort.Direction direction;
 
-        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+        if (normalizedOrder == null || normalizedOrder.isBlank()) {
+            throw new InvalidRequestException("exception.order.invalid");
+        }
+
+        if (normalizedOrder.equalsIgnoreCase("desc")) {
+            direction = Sort.Direction.DESC;
+        } else if (normalizedOrder.equalsIgnoreCase("asc")) {
+            direction = Sort.Direction.ASC;
+        } else {
+            throw new InvalidRequestException("exception.order.invalid");
+        }
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, normalizedSort));
 
         Page<Product> productPage;
 
@@ -282,8 +299,10 @@ public class SellerProductServiceImpl implements SellerProductService {
             );
         }
 
-        if (query != null && !query.isBlank()) {
-            productPage = productRepository.searchSellerProducts(seller, query, pageable);
+        String normalizedQuery = query == null ? null : query.trim();
+
+        if (normalizedQuery != null && !normalizedQuery.isBlank()) {
+            productPage = productRepository.searchSellerProducts(seller, normalizedQuery, pageable);
         } else {
             productPage = productRepository.findBySellerAndIsDeletedFalse(seller, pageable);
         }
@@ -310,14 +329,28 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         List<String> allowedSortFields = List.of("id", "price", "quantityAvailable");
 
-        if (!allowedSortFields.contains(sort)) {
+        String normalizedSort = sort == null ? null : sort.trim();
+        String normalizedOrder = order == null ? null : order.trim();
+
+        if (normalizedSort == null || normalizedSort.isBlank() || !allowedSortFields.contains(normalizedSort)) {
             throw new InvalidRequestException("exception.sort.invalid");
         }
 
-        Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort.Direction direction;
 
-        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+        if (normalizedOrder == null || normalizedOrder.isBlank()) {
+            throw new InvalidRequestException("exception.order.invalid");
+        }
+
+        if (normalizedOrder.equalsIgnoreCase("desc")) {
+            direction = Sort.Direction.DESC;
+        } else if (normalizedOrder.equalsIgnoreCase("asc")) {
+            direction = Sort.Direction.ASC;
+        } else {
+            throw new InvalidRequestException("exception.order.invalid");
+        }
+
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, normalizedSort));
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));
@@ -395,10 +428,11 @@ public class SellerProductServiceImpl implements SellerProductService {
             throw new InvalidRequestException("exception.product.deleted");
         }
 
-        if (dto.getName() != null && !dto.getName().equals(product.getName())) {
+        if (dto.getName() != null && !dto.getName().trim().equals(product.getName())) {
+            String normalizedName = dto.getName().trim();
 
             boolean exists = productRepository.existsByNameAndBrandAndCategoryAndSeller(
-                    dto.getName(),
+                    normalizedName,
                     product.getBrand(),
                     product.getCategory(),
                     seller
@@ -410,11 +444,11 @@ public class SellerProductServiceImpl implements SellerProductService {
                 );
             }
 
-            product.setName(dto.getName());
+            product.setName(normalizedName);
         }
 
         if (dto.getDescription() != null) {
-            product.setDescription(dto.getDescription());
+            product.setDescription(dto.getDescription().trim());
         }
 
         if (dto.getIsCancellable() != null) {

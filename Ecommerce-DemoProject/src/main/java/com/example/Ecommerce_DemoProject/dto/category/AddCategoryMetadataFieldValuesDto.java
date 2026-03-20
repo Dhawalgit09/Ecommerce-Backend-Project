@@ -1,5 +1,7 @@
 package com.example.Ecommerce_DemoProject.dto.category;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -17,5 +19,6 @@ public class AddCategoryMetadataFieldValuesDto {
     private UUID metadataFieldId;
 
     @NotEmpty(message = "{validation.metadata.values.required}")
-    private List<String> values;
+    @Valid
+    private List<@NotBlank(message = "{validation.metadata.values.required}") String> values;
 }

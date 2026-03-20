@@ -68,20 +68,31 @@ public class SellerServiceImpl implements SellerService {
     @Transactional
     public SellerRegisterResponseDto registerSeller(SellerRegisterRequestDto request) {
 
+        String normalizedEmail = request.getEmail().trim();
+        String normalizedGst = request.getGst().trim();
+        String normalizedCompanyName = request.getCompanyName().trim();
+        String normalizedCity = request.getCity().trim();
+        String normalizedState = request.getState().trim();
+        String normalizedCountry = request.getCountry().trim();
+        String normalizedAddressLine = request.getAddressLine().trim();
+        String normalizedZipCode = request.getZipCode().trim();
+        String normalizedLabel = request.getLabel().trim();
+        String normalizedCompanyContact = request.getCompanyContact().trim();
+        String normalizedFirstName = request.getFirstName().trim();
+        String normalizedMiddleName = request.getMiddleName() == null ? null : request.getMiddleName().trim();
+        String normalizedLastName = request.getLastName().trim();
+
         if(!request.getPassword().equals(request.getConfirmPassword())) {
             throw new PasswordMismatchException();
         }
-
-        if(userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new EmailAlreadyExistsException(request.getEmail());
+        if(userRepository.findByEmail(normalizedEmail).isPresent()) {
+            throw new EmailAlreadyExistsException(normalizedEmail);
         }
-
-        if (sellerRepository.findByGst(request.getGst()).isPresent()) {
-            throw new GstAlreadyExistsException(request.getGst());
+        if (sellerRepository.findByGst(normalizedGst).isPresent()) {
+            throw new GstAlreadyExistsException(normalizedGst);
         }
-
-        if (sellerRepository.findByCompanyNameIgnoreCase(request.getCompanyName()).isPresent()) {
-            throw new CompanyNameAlreadyExistsException(request.getCompanyName());
+        if (sellerRepository.findByCompanyNameIgnoreCase(normalizedCompanyName).isPresent()) {
+            throw new CompanyNameAlreadyExistsException(normalizedCompanyName);
         }
 
         Role role = roleRepository.findByAuthority("ROLE_SELLER")
@@ -89,11 +100,11 @@ public class SellerServiceImpl implements SellerService {
 
         User user = new User();
 
-        user.setEmail(request.getEmail());
-        user.setFirstName(request.getFirstName());
-        user.setMiddleName(request.getMiddleName());
-        user.setLastName(request.getLastName());
-        user.setPhoneNumber(request.getCompanyContact());
+        user.setEmail(normalizedEmail);
+        user.setFirstName(normalizedFirstName);
+        user.setMiddleName(normalizedMiddleName);
+        user.setLastName(normalizedLastName);
+        user.setPhoneNumber(normalizedCompanyContact);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         user.setActive(false);
@@ -107,24 +118,22 @@ public class SellerServiceImpl implements SellerService {
 
         Seller seller = new Seller();
         seller.setUser(user);
-        seller.setGst(request.getGst());
-        seller.setCompanyName(request.getCompanyName());
-        seller.setCompanyContact(request.getCompanyContact());
+        seller.setGst(normalizedGst);
+        seller.setCompanyName(normalizedCompanyName);
+        seller.setCompanyContact(normalizedCompanyContact);
         sellerRepository.save(seller);
 
         Address address = new Address();
 
-        address.setCity(request.getCity());
-        address.setState(request.getState());
-        address.setCountry(request.getCountry());
-        address.setAddressLine(request.getAddressLine());
-        address.setZipCode(request.getZipCode());
-        address.setLabel(request.getLabel());
+        address.setCity(normalizedCity);
+        address.setState(normalizedState);
+        address.setCountry(normalizedCountry);
+        address.setAddressLine(normalizedAddressLine);
+        address.setZipCode(normalizedZipCode);
+        address.setLabel(normalizedLabel);
 
         address.setUser(user);
-
         addressRepository.save(address);
-
         emailService.sendSellerRegistrationEmail(user.getEmail());
 
         return SellerRegisterResponseDto.builder()
@@ -195,11 +204,9 @@ public class SellerServiceImpl implements SellerService {
         if (user.isDeleted()) {
             throw new UserAlreadyDeletedException("exception.user.deleted");
         }
-
         if (!user.isActive()) {
             throw new AccountNotActivatedException("exception.seller.notActivated");
         }
-
         Seller seller = sellerRepository.findByUser(user)
                 .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
@@ -215,34 +222,31 @@ public class SellerServiceImpl implements SellerService {
         List<String> updatedFields = new ArrayList<>();
 
         if (dto.getFirstName() != null) {
-            user.setFirstName(dto.getFirstName());
+            user.setFirstName(dto.getFirstName().trim());
             updatedFields.add("firstName");
         }
-
         if (dto.getLastName() != null) {
-            user.setLastName(dto.getLastName());
+            user.setLastName(dto.getLastName().trim());
             updatedFields.add("lastName");
         }
-
         if (image != null && !image.isEmpty()) {
             imageStorageService.saveUserImage(user.getId(), image);
             updatedFields.add("image");
         }
-
         if (dto.getCompanyName() != null) {
-            seller.setCompanyName(dto.getCompanyName());
+            seller.setCompanyName(dto.getCompanyName().trim());
             updatedFields.add("companyName");
         }
-
         if (dto.getCompanyContact() != null) {
+            String normalizedCompanyContact = dto.getCompanyContact().trim();
 
-            if (!dto.getCompanyContact().equals(seller.getCompanyContact()) &&
-                    sellerRepository.existsByCompanyContact(dto.getCompanyContact())) {
+            if (!normalizedCompanyContact.equals(seller.getCompanyContact()) &&
+                    sellerRepository.existsByCompanyContact(normalizedCompanyContact)) {
 
                 throw new CompanyContactAlreadyExistsException("exception.company.contactExists");
             }
 
-            seller.setCompanyContact(dto.getCompanyContact());
+            seller.setCompanyContact(normalizedCompanyContact);
             updatedFields.add("companyContact");
         }
 
@@ -263,19 +267,21 @@ public class SellerServiceImpl implements SellerService {
             throw new AccountNotActivatedException("exception.user.inactive");
         }
 
-        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+        String currentPassword = dto.getCurrentPassword().trim();
+        String newPassword = dto.getPassword().trim();
+        String confirmPassword = dto.getConfirmPassword().trim();
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new InvalidPasswordException("exception.password.current.incorrect");
         }
-
-        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+        if (!newPassword.equals(confirmPassword)) {
             throw new PasswordMismatchException();
         }
-
-        if (passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
             throw new InvalidPasswordException("exception.password.sameAsOld");
         }
 
-        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordUpdateDate(LocalDateTime.now());
 
         userRepository.save(user);
@@ -302,11 +308,15 @@ public class SellerServiceImpl implements SellerService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("exception.user.notFound.simple"));
 
+        if (user.isDeleted()) {
+            throw new UserAlreadyDeletedException("exception.user.deleted");
+        }
+
         if (!user.isActive()) {
             throw new AccountNotActivatedException("exception.seller.notActive");
         }
 
-        Seller seller = sellerRepository.findByUser(user)
+        sellerRepository.findByUser(user)
                 .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
         Address address = addressRepository.findById(addressId)
@@ -316,12 +326,12 @@ public class SellerServiceImpl implements SellerService {
             throw new UnauthorizedActionException("exception.address.update.unauthorized");
         }
 
-        address.setAddressLine(dto.getAddressLine());
-        address.setCity(dto.getCity());
-        address.setState(dto.getState());
-        address.setCountry(dto.getCountry());
-        address.setZipCode(dto.getZipCode());
-        address.setLabel(dto.getLabel());
+        address.setAddressLine(dto.getAddressLine().trim());
+        address.setCity(dto.getCity().trim());
+        address.setState(dto.getState().trim());
+        address.setCountry(dto.getCountry().trim());
+        address.setZipCode(dto.getZipCode().trim());
+        address.setLabel(dto.getLabel().trim());
 
         addressRepository.save(address);
     }

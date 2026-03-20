@@ -9,6 +9,7 @@ import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.dto.customer.CustomerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.customer.CustomerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.customer.UpdateCustomerProfileRequestDto;
+import com.example.Ecommerce_DemoProject.exception.InvalidTokenException;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.CustomerService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -129,7 +130,13 @@ public class CustomerController {
             HttpServletRequest request
     ) {
 
-        String token = request.getHeader("Authorization").substring(7);
+        String authorizationHeader = request.getHeader("Authorization");
+
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            throw new InvalidTokenException("exception.token.authorization.missing");
+        }
+
+        String token = authorizationHeader.substring(7);
 
         customerService.updatePassword(authentication.getName(), dto, token);
 

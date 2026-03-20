@@ -60,17 +60,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LoginResponseDto login(LoginRequestDto request) {
-        User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
+
+        String normalizedEmail = request.getEmail().trim();
+        User user = userRepository.findByEmailAndIsDeletedFalse(normalizedEmail)
                 .orElseThrow(() -> new InvalidEmailException("exception.email.notExists"));
 
         if (!user.isActive()) {
             throw new AccountNotActivatedException("exception.account.notActivated");
         }
-
         if (user.isLocked()) {
             throw new AccountLockedException("exception.account.locked");
         }
-
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
 
             int attempts = user.getInvalidAttemptCount() + 1;
@@ -93,6 +93,7 @@ public class AuthServiceImpl implements AuthService {
 
         String accessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
         String refreshToken = jwtUtil.generateRefreshToken(user.getEmail());
+
         userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
         UserToken token = new UserToken();
         token.setToken(refreshToken);
@@ -110,20 +111,18 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponseDto refreshToken(RefreshTokenRequestDto request) {
 
-        if (!jwtUtil.validateToken(request.getRefreshToken())) {
+        String refreshToken = request.getRefreshToken().trim();
+        if (!jwtUtil.validateToken(refreshToken)) {
             throw new InvalidRefreshToken("exception.refreshToken.invalid");
         }
-
-        String email = jwtUtil.extractEmail(request.getRefreshToken());
-
+        String email = jwtUtil.extractEmail(refreshToken);
         User user = userRepository.findByEmailAndIsDeletedFalse(email)
                 .orElseThrow(() -> new InvalidEmailException("exception.user.notFound.simple"));
-
         String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
 
         return LoginResponseDto.builder()
                 .accessToken(newAccessToken)
-                .refreshToken(request.getRefreshToken())
+                .refreshToken(refreshToken)
                 .build();
     }
 
@@ -134,9 +133,7 @@ public class AuthServiceImpl implements AuthService {
         if (token == null || !token.startsWith("Bearer ")) {
             throw new InvalidTokenException("exception.token.authorization.missing");
         }
-
         token = token.substring(7);
-
         if (blacklistedTokenRepository.existsByToken(token)) {
             throw new TokenAlreadyLoggedOutException("exception.token.alreadyLoggedOut");
         }
@@ -145,11 +142,8 @@ public class AuthServiceImpl implements AuthService {
                 .token(token)
                 .blacklistedAt(LocalDateTime.now())
                 .build();
-
         blacklistedTokenRepository.save(blacklistedToken);
-
         String email = jwtUtil.extractEmail(token);
-
         User user = userRepository.findByEmailAndIsDeletedFalse(email)
                 .orElseThrow(() -> new InvalidEmailException("exception.user.notFound.simple"));
 
@@ -159,21 +153,16 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void generateResetToken(ForgotPasswordRequestDto requestDto) {
 
-        User user = userRepository.findByEmail(requestDto.getEmail())
+        String normalizedEmail = requestDto.getEmail().trim();
+        User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() ->
                         new EmailNotExistsException("exception.email.userNotExists"));
-
         if (!user.isActive()) {
             throw new AccountNotActivatedException("exception.account.notActivated");
         }
-
-        // 3️⃣ Delete previous reset tokens
         userTokenRepository.deleteByUserAndTokenType(user, TokenType.RESET);
 
-        // 4️⃣ Generate token
         String token = UUID.randomUUID().toString();
-
-        // 5️⃣ Save token
         UserToken userToken = new UserToken();
         userToken.setToken(token);
         userToken.setTokenType(TokenType.RESET);
@@ -182,50 +171,42 @@ public class AuthServiceImpl implements AuthService {
         userToken.setUsed(false);
 
         userTokenRepository.save(userToken);
-
         emailService.sendForgotPasswordEmail(user.getEmail(), token);
-
     }
 
     @Override
     public void resetPassword(ResetPasswordRequestDto requestDto) {
 
-        if(!requestDto.getPassword().equals(requestDto.getConfirmPassword())){
+        String password = requestDto.getPassword().trim();
+        String confirmPassword = requestDto.getConfirmPassword().trim();
+        String token = requestDto.getToken().trim();
+
+        if(!password.equals(confirmPassword)){
             throw new PasswordMismatchException();
         }
-
-        UserToken userToken = userTokenRepository.findByToken(requestDto.getToken());
+        UserToken userToken = userTokenRepository.findByToken(token);
         if (userToken == null) {
             throw new InvalidTokenException("exception.resetToken.invalid");
         }
         if(userToken.getTokenType() != TokenType.RESET){
             throw new InvalidTokenException("exception.token.type.invalid");
         }
-
         if(userToken.isUsed()){
             throw new InvalidTokenException("exception.token.alreadyUsed");
         }
-
         if(userToken.getExpiryDate().isBefore(LocalDateTime.now())){
-
             userTokenRepository.delete(userToken);
-
             throw new TokenExpiredException("exception.resetToken.expired");
         }
 
         User user = userToken.getUser();
-
-        user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
-
+        user.setPassword(passwordEncoder.encode(password));
         user.setInvalidAttemptCount(0);
         user.setLocked(false);
 
         userRepository.save(user);
-
         userTokenRepository.deleteByUserAndTokenType(user, TokenType.REFRESH);
-
         userTokenRepository.delete(userToken);
-
         emailService.sendPasswordResetSuccessEmail(user.getEmail());
     }
 }

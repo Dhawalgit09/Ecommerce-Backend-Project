@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
 @Service
 public class AdminCategoryServiceImpl implements AdminCategoryService {
 
+    private static final int MAX_PAGE_SIZE = 50;
+
     private final CategoryMetadataFieldRepository metadataFieldRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
@@ -81,10 +83,10 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         if (max == null) max = 10;
         if (offset == null) offset = 0;
-        if (sort == null) sort = "name";
-        if (order == null) order = "asc";
+        if (sort == null || sort.isBlank()) sort = "name";
+        if (order == null || order.isBlank()) order = "asc";
 
-        if (max <= 0 || max > 50)
+        if (max <= 0 || max > MAX_PAGE_SIZE)
             throw new InvalidRequestException("exception.pagination.max.range");
 
         if (offset < 0)
@@ -108,8 +110,9 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         Page<CategoryMetadataField> page;
 
-        if (query != null && !query.isBlank())
-            page = metadataFieldRepository.findByNameContainingIgnoreCase(query, pageable);
+        String normalizedQuery = query == null ? null : query.trim();
+        if (normalizedQuery != null && !normalizedQuery.isBlank())
+            page = metadataFieldRepository.findByNameContainingIgnoreCase(normalizedQuery, pageable);
         else
             page = metadataFieldRepository.findAll(pageable);
 
@@ -183,8 +186,24 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
             String order,
             UUID categoryId) {
 
-        if (max <= 0 || offset < 0) {
-            throw new InvalidRequestException("exception.pagination.invalid");
+        if (max == null) {
+            max = 10;
+        }
+        if (offset == null) {
+            offset = 0;
+        }
+        if (sort == null || sort.isBlank()) {
+            sort = "name";
+        }
+        if (order == null || order.isBlank()) {
+            order = "asc";
+        }
+        if (max <= 0 || max > MAX_PAGE_SIZE || offset < 0) {
+            throw new InvalidRequestException(
+                    max > MAX_PAGE_SIZE
+                            ? "exception.pagination.max.range"
+                            : "exception.pagination.invalid"
+            );
         }
 
         List<String> allowedFields = Arrays.asList("id", "name");
@@ -195,8 +214,14 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
             );
         }
 
-        Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort.Direction direction;
+        if (order.equalsIgnoreCase("desc")) {
+            direction = Sort.Direction.DESC;
+        } else if (order.equalsIgnoreCase("asc")) {
+            direction = Sort.Direction.ASC;
+        } else {
+            throw new InvalidRequestException("exception.order.invalid");
+        }
 
         Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
 
@@ -241,27 +266,21 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     private List<String> getParentHierarchy(Category category) {
 
         List<String> parents = new ArrayList<>();
-
         Category current = category.getParentCategory();
-
         while (current != null) {
 
             parents.add(current.getName());
 
             current = current.getParentCategory();
         }
-
         return parents;
     }
 
     private List<String> getChildren(Category category) {
 
         List<String> childrenNames = new ArrayList<>();
-
         if (category.getChildren() != null) {
-
             for (Category child : category.getChildren()) {
-
                 childrenNames.add(child.getName());
             }
         }
@@ -271,12 +290,10 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     private Map<String, List<String>> getMetadata(Category category) {
 
         Map<String, List<String>> metadataMap = new HashMap<>();
-
         List<CategoryMetadataFieldValues> values =
                 categoryMetadataFieldValuesRepository.findByCategory(category);
 
         for (CategoryMetadataFieldValues value : values) {
-
             String fieldName =
                     value.getCategoryMetadataField().getName();
 
@@ -338,7 +355,6 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         }
 
         category.setName(newName);
-
         categoryRepository.save(category);
 
         return category.getId();

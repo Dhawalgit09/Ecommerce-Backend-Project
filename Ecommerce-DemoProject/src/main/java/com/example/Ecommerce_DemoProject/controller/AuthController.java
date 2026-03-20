@@ -49,7 +49,7 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     public ResponseEntity<LoginResponseDto> refreshToken(
-            @RequestBody RefreshTokenRequestDto request) {
+            @Valid @RequestBody RefreshTokenRequestDto request) {
 
         return ResponseEntity.ok(authService.refreshToken(request));
     }

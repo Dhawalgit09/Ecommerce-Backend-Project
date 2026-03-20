@@ -20,10 +20,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class AdminServiceImpl implements AdminService {
+
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final Set<String> ALLOWED_SORT_FIELDS =
+            Set.of("user.id", "user.email", "user.firstName", "user.lastName");
 
     private final CustomerRepository customerRepository;
     private final SellerRepository sellerRepository;
@@ -91,15 +96,15 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public Page<AdminCustomerResponseDto> getAllCustomers(int pageSize, int pageOffset, String sort, String email) {
 
+        validatePagingAndSorting(pageSize, pageOffset, sort);
+        String normalizedEmail = normalizeEmailFilter(email);
         Pageable pageable = PageRequest.of(pageOffset, pageSize, Sort.by(Sort.Direction.ASC,sort));
 
         Page<Customer> customers;
 
-        if (email != null && !email.isBlank()) {
-
+        if (normalizedEmail != null) {
             customers = customerRepository
-                    .findByUserEmailContainingIgnoreCase(email, pageable);
-
+                    .findByUserEmailContainingIgnoreCase(normalizedEmail, pageable);
         } else {
             customers = customerRepository.findAll(pageable);
         }
@@ -110,21 +115,40 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public Page<AdminSellerResponseDto> getAllSellers(int pageSize, int pageOffset, String sort, String email) {
 
+        validatePagingAndSorting(pageSize, pageOffset, sort);
+        String normalizedEmail = normalizeEmailFilter(email);
         Pageable pageable = PageRequest.of(pageOffset, pageSize, Sort.by(Sort.Direction.ASC,sort));
 
         Page<Seller> sellers;
-
-        if (email != null && !email.isBlank()) {
-
+        if (normalizedEmail != null) {
             sellers = sellerRepository
-                    .findByUserEmailContainingIgnoreCase(email, pageable);
-
+                    .findByUserEmailContainingIgnoreCase(normalizedEmail, pageable);
         } else {
-
             sellers = sellerRepository.findAll(pageable);
         }
 
         return sellers.map(this::convertSellerToDto);
+    }
+
+    private void validatePagingAndSorting(int pageSize, int pageOffset, String sort) {
+
+        if (pageSize <= 0 || pageSize > MAX_PAGE_SIZE) {
+            throw new InvalidRequestException("exception.pagination.max.range");
+        }
+        if (pageOffset < 0) {
+            throw new InvalidRequestException("exception.pagination.offset.negative");
+        }
+        if (sort == null || sort.isBlank() || !ALLOWED_SORT_FIELDS.contains(sort)) {
+            throw new InvalidRequestException("exception.sort.invalid");
+        }
+    }
+
+    private String normalizeEmailFilter(String email) {
+        if (email == null) {
+            return null;
+        }
+        String trimmedEmail = email.trim();
+        return trimmedEmail.isEmpty() ? null : trimmedEmail;
     }
 
     @Override
@@ -136,21 +160,15 @@ public class AdminServiceImpl implements AdminService {
                                 messageResolver.getMessage("exception.customer.notFound.id", customerId)
                         )
                 );
-
         User user = customer.getUser();
-
         if (user.isDeleted()) {
             throw new CustomerNotFoundException("exception.customer.accountMissing");
         }
-
         if (user.isActive()) {
             throw new CustomerAlreadyActiveException("exception.customer.alreadyActive");
         }
-
         user.setActive(true);
-
         userRepository.save(user);
-
         emailService.sendCustomerActivationEmail(user.getEmail());
     }
 
@@ -163,19 +181,14 @@ public class AdminServiceImpl implements AdminService {
                         new CustomerNotFoundException("exception.customer.notFound"));
 
         User user = customer.getUser();
-
         if (!user.isActive()) {
             return;
         }
-
         if (user.isDeleted()) {
             throw new CustomerAlreadyDeletedException("exception.customer.alreadyDeleted");
         }
-
         user.setActive(false);
-
         userRepository.save(user);
-
         emailService.sendCustomerDeactivationEmail(user.getEmail());
     }
 
@@ -187,21 +200,15 @@ public class AdminServiceImpl implements AdminService {
                 .orElseThrow(() -> new SellerNotFoundException(
                         messageResolver.getMessage("exception.seller.notFound.id", sellerId)
                 ));
-
         User user = seller.getUser();
-
         if (user.isDeleted()) {
             throw new SellerNotFoundException("exception.seller.accountMissing");
         }
-
         if (user.isActive()) {
             throw new SellerAlreadyActiveException("exception.seller.alreadyActive");
         }
-
         user.setActive(true);
-
         userRepository.save(user);
-
         emailService.sendSellerActivationEmail(user.getEmail());
     }
 
@@ -212,21 +219,15 @@ public class AdminServiceImpl implements AdminService {
         Seller seller = sellerRepository.findById(sellerId)
                 .orElseThrow(() ->
                         new SellerNotFoundException("exception.seller.notFound"));
-
         User user = seller.getUser();
-
         if (!user.isActive()) {
             return;
         }
-
         if (user.isDeleted()) {
             throw new SellerAlreadyDeletedException("exception.seller.alreadyDeleted");
         }
-
         user.setActive(false);
-
         userRepository.save(user);
-
         emailService.sendSellerDeactivationEmail(user.getEmail());
     }
 }

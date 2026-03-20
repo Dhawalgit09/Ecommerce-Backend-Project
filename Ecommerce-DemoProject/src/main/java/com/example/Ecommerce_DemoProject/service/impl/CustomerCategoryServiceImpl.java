@@ -51,7 +51,7 @@ public class CustomerCategoryServiceImpl implements CustomerCategoryService {
         } else {
             Category parentCategory = categoryRepository.findById(categoryId)
                     .orElseThrow(() ->
-                            new CategoryNotFoundException("Category not found"));
+                            new CategoryNotFoundException("exception.category.notFound"));
             categories = categoryRepository.findByParentCategory(parentCategory);
         }
 
@@ -101,7 +101,7 @@ public class CustomerCategoryServiceImpl implements CustomerCategoryService {
     public CategoryFilterResponseDto getCategoryFilters(UUID categoryId) {
 
         Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new CategoryNotFoundException("Category not found"));
+                .orElseThrow(() -> new CategoryNotFoundException("exception.category.notFound"));
 
         List<UUID> categoryIds = new ArrayList<>();
         collectCategoryIds(category, categoryIds);

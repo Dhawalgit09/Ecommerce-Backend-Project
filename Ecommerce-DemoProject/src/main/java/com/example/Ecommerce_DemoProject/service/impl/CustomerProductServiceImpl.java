@@ -129,8 +129,13 @@ public class CustomerProductServiceImpl implements CustomerProductService {
             UUID categoryId
     ) {
 
-        if (max <= 0) {
-            throw new InvalidRequestException("exception.pagination.max.positive");
+        String normalizedSort = sort == null ? null : sort.trim();
+        String normalizedOrder = order == null ? null : order.trim();
+
+        if (max <= 0 || max > 50) {
+            throw new InvalidRequestException(
+                    max > 50 ? "exception.pagination.max.range" : "exception.pagination.max.positive"
+            );
         }
 
         if (offset < 0) {
@@ -139,24 +144,25 @@ public class CustomerProductServiceImpl implements CustomerProductService {
 
         List<String> allowedSortFields = List.of("id", "name", "brand");
 
-        if (!allowedSortFields.contains(sort)) {
+        if (normalizedSort == null || normalizedSort.isBlank()) {
+            normalizedSort = "id";
+        }
+
+        if (!allowedSortFields.contains(normalizedSort)) {
             throw new InvalidRequestException(
-                    messageResolver.getMessage("exception.sort.invalid.field", sort)
+                    messageResolver.getMessage("exception.sort.invalid.field", normalizedSort)
             );
         }
 
-        if (sort == null || sort.isBlank()) {
-            sort = "id";
-        }
-
-        if (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc")) {
+        if (normalizedOrder == null ||
+                (!normalizedOrder.equalsIgnoreCase("asc") && !normalizedOrder.equalsIgnoreCase("desc"))) {
             throw new InvalidRequestException("exception.order.invalid.quoted");
         }
 
         Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+                normalizedOrder.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
 
-        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, normalizedSort));
 
         Page<Product> productPage;
 
@@ -212,39 +218,44 @@ public class CustomerProductServiceImpl implements CustomerProductService {
             String order
     ) {
 
+        String normalizedSort = sort == null ? null : sort.trim();
+        String normalizedOrder = order == null ? null : order.trim();
+
         if (productId == null) {
             throw new InvalidRequestException("exception.product.id.null");
         }
 
-        if (max <= 0) {
-            throw new InvalidRequestException("exception.pagination.max.positive");
+        if (max <= 0 || max > 50) {
+            throw new InvalidRequestException(
+                    max > 50 ? "exception.pagination.max.range" : "exception.pagination.max.positive"
+            );
         }
 
         if (offset < 0) {
             throw new InvalidRequestException("exception.pagination.offset.negative");
         }
 
-        if (sort == null || sort.isBlank()) {
-            sort = "id";
+        if (normalizedSort == null || normalizedSort.isBlank()) {
+            normalizedSort = "id";
         }
 
         List<String> allowedSortFields = List.of("id", "name", "brand");
 
-        if (!allowedSortFields.contains(sort)) {
+        if (!allowedSortFields.contains(normalizedSort)) {
             throw new InvalidRequestException(
-                    messageResolver.getMessage("exception.sort.invalid.field", sort)
+                    messageResolver.getMessage("exception.sort.invalid.field", normalizedSort)
             );
         }
 
-        if (order == null ||
-                (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))) {
+        if (normalizedOrder == null ||
+                (!normalizedOrder.equalsIgnoreCase("asc") && !normalizedOrder.equalsIgnoreCase("desc"))) {
             throw new InvalidRequestException("exception.order.invalid.quoted");
         }
 
         Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+                normalizedOrder.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
 
-        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, normalizedSort));
 
         Product currentProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new InvalidRequestException("exception.product.notFound"));

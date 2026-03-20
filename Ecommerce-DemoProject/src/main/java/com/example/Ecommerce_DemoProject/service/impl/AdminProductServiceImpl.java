@@ -109,24 +109,34 @@ public class AdminProductServiceImpl implements AdminProductService {
             UUID sellerId
     ) {
 
-        if (max <= 0) throw new InvalidRequestException("exception.pagination.max.positive");
+        String normalizedSort = sort == null ? null : sort.trim();
+        String normalizedOrder = order == null ? null : order.trim();
+
+        if (max <= 0 || max > 50) {
+            throw new InvalidRequestException(
+                    max > 50 ? "exception.pagination.max.range" : "exception.pagination.max.positive"
+            );
+        }
         if (offset < 0) throw new InvalidRequestException("exception.pagination.offset.negative");
 
-        if (sort == null || sort.isBlank()) sort = "id";
+        if (normalizedSort == null || normalizedSort.isBlank()) {
+            normalizedSort = "id";
+        }
 
         List<String> allowedSort = List.of("id", "name", "brand");
-        if (!allowedSort.contains(sort)) {
+        if (!allowedSort.contains(normalizedSort)) {
             throw new InvalidRequestException("exception.sort.invalid");
         }
 
-        if (order == null || (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))) {
+        if (normalizedOrder == null ||
+                (!normalizedOrder.equalsIgnoreCase("asc") && !normalizedOrder.equalsIgnoreCase("desc"))) {
             throw new InvalidRequestException("exception.order.invalid");
         }
 
         Sort.Direction direction =
-                order.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+                normalizedOrder.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
 
-        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, sort));
+        Pageable pageable = PageRequest.of(offset, max, Sort.by(direction, normalizedSort));
 
         Page<Product> productPage;
 
