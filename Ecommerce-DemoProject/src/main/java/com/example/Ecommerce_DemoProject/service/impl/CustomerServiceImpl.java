@@ -208,7 +208,7 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findById(user.getId())
                 .orElseThrow(() -> new CustomerNotFoundException("exception.customer.notFound"));
 
-        List<Address> addresses = addressRepository.findByUser(user);
+        List<Address> addresses = addressRepository.findByUserId(user.getId());
 
         List<CustomerAddressResponseDto> addressDtos = addresses.stream()
                 .map(address -> {
@@ -245,7 +245,7 @@ public class CustomerServiceImpl implements CustomerService {
         }
         Customer customer = customerRepository.findById(user.getId())
                 .orElseThrow(() -> new CustomerNotFoundException("exception.customer.notFound"));
-        List<Address> addresses = addressRepository.findByUser(user);
+        List<Address> addresses = addressRepository.findByUserId(user.getId());
 
         List<CustomerAddressResponseDto> addressDtos = addresses.stream()
                 .map(address -> {

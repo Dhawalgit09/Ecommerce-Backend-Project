@@ -87,26 +87,18 @@ public class CategoryController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/view-categories")
-    public Page<CategoryResponseDto> viewAllCategories(
+    public ResponseEntity<Page<CategoryResponseDto>> viewAllCategories(
 
             @RequestParam(defaultValue = "10") Integer max,
-
             @RequestParam(defaultValue = "0") Integer offset,
-
             @RequestParam(defaultValue = "name") String sort,
-
             @RequestParam(defaultValue = "asc") String order,
-
             @RequestParam(required = false) UUID categoryId
     ) {
 
-        return adminCategoryService.viewAllCategories(
-                max,
-                offset,
-                sort,
-                order,
-                categoryId
-        );
+        Page<CategoryResponseDto> response = adminCategoryService.viewAllCategories(max, offset, sort, order, categoryId);
+
+        return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -129,25 +121,31 @@ public class CategoryController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/add-metadata-values")
-    public ApiDataResponseDto addMetadataFieldValues(
+    public ResponseEntity<ApiDataResponseDto> addMetadataFieldValues(
             @Valid @RequestBody AddCategoryMetadataFieldValuesDto dto) {
 
-        return adminCategoryService.addMetadataFieldValues(dto);
+        ApiDataResponseDto response = adminCategoryService.addMetadataFieldValues(dto);
+
+        return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("hasRole('SELLER')")
     @GetMapping("/seller/list-categories")
-    public ApiDataResponseDto getAllCategories(){
+    public ResponseEntity<ApiDataResponseDto> getAllCategories(){
 
-        return sellerCategoryService.getAllLeafCategories();
+        ApiDataResponseDto response = sellerCategoryService.getAllLeafCategories();
+
+        return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
     @GetMapping("/customer/list-categories")
-    public ApiDataResponseDto listCategories(
+    public ResponseEntity<ApiDataResponseDto> listCategories(
             @RequestParam(required = false) UUID categoryId) {
 
-        return customerCategoryService.listCategories(categoryId);
+        ApiDataResponseDto response = customerCategoryService.listCategories(categoryId);
+
+        return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")

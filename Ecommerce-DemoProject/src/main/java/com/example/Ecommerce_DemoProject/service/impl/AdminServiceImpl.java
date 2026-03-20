@@ -77,7 +77,7 @@ public class AdminServiceImpl implements AdminService {
                 .companyName(seller.getCompanyName())
                 .companyContact(seller.getCompanyContact());
 
-        addressRepository.findFirstByUser(seller.getUser())
+        addressRepository.findFirstByUserId(seller.getUser().getId())
                 .ifPresent(address -> {
 
                     String fullAddress =

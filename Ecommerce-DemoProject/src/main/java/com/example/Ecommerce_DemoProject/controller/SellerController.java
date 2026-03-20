@@ -86,13 +86,9 @@ public class SellerController {
             @Valid @RequestBody UpdatePasswordDto dto,
             Authentication authentication, HttpServletRequest request
     ) {
-        String authorizationHeader = request.getHeader("Authorization");
 
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new InvalidTokenException("exception.token.authorization.missing");
-        }
+        String token = request.getHeader("Authorization".substring(7));
 
-        String token = authorizationHeader.substring(7);
         sellerService.updatePassword(authentication.getName(), dto,token);
 
         return ResponseEntity.ok(
@@ -112,7 +108,6 @@ public class SellerController {
             Authentication authentication) {
 
         sellerService.updateAddress(addressId, dto, authentication);
-        System.out.println("Entered Controller");
         return ResponseEntity.ok(
                 ApiResponseDto.builder()
                         .message(messageResolver.getMessage("success.address.update"))

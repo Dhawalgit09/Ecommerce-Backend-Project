@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public interface AddressRepository extends JpaRepository<Address, UUID> {
 
-    Optional<Address> findFirstByUser(User user);
+    Optional<Address> findFirstByUserId(UUID userId);
 
-    List<Address> findByUser(User user);
+    List<Address> findByUserId(UUID userId);
 }

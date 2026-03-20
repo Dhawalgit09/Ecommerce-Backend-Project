@@ -174,7 +174,7 @@ public class SellerServiceImpl implements SellerService {
                 .companyContact(seller.getCompanyContact())
                 .gst(seller.getGst());
 
-        Optional<Address> addressOptional = addressRepository.findFirstByUser(user);
+        Optional<Address> addressOptional = addressRepository.findFirstByUserId(user.getId());
 
         if (addressOptional.isPresent()) {
 

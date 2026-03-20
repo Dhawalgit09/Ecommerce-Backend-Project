@@ -53,6 +53,7 @@ public class CustomerController {
 
     @PutMapping("/activate")
     public ResponseEntity<ApiResponseDto> activateCustomer(@RequestParam String token) {
+
         customerService.activateCustomer(token);
         ApiResponseDto response = ApiResponseDto.builder()
                 .message(messageResolver.getMessage("success.customer.activate"))
@@ -130,13 +131,7 @@ public class CustomerController {
             HttpServletRequest request
     ) {
 
-        String authorizationHeader = request.getHeader("Authorization");
-
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new InvalidTokenException("exception.token.authorization.missing");
-        }
-
-        String token = authorizationHeader.substring(7);
+        String token = request.getHeader("Authorization".substring(7));
 
         customerService.updatePassword(authentication.getName(), dto, token);
 

@@ -225,20 +225,20 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-//    @ExceptionHandler(AccessDeniedException.class)
-//    public ResponseEntity<ErrorResponseDto> handleAccessDenied(
-//            AccessDeniedException ex
-//    ) {
-//
-//        ErrorResponseDto error = new ErrorResponseDto(
-//                messageResolver.getMessage("error.access.denied"),
-//                HttpStatus.FORBIDDEN.value(),
-//                null,
-//                LocalDateTime.now()
-//        );
-//
-//        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
-//    }
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponseDto> handleAccessDenied(
+            AccessDeniedException ex
+    ) {
+
+        ErrorResponseDto error = new ErrorResponseDto(
+                messageResolver.getMessage("error.access.denied"),
+                HttpStatus.FORBIDDEN.value(),
+                null,
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
 
     @ExceptionHandler(SellerNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleSellerNotFound(SellerNotFoundException ex) {

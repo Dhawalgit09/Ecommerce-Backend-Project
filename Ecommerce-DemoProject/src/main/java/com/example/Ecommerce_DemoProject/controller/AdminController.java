@@ -2,6 +2,7 @@ package com.example.Ecommerce_DemoProject.controller;
 
 import com.example.Ecommerce_DemoProject.dto.admin.AdminCustomerResponseDto;
 import com.example.Ecommerce_DemoProject.dto.admin.AdminSellerResponseDto;
+import com.example.Ecommerce_DemoProject.dto.common.ApiDataResponseDto;
 import com.example.Ecommerce_DemoProject.dto.common.ApiResponseDto;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.AdminService;
@@ -44,14 +45,22 @@ public class AdminController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/sellers")
-    public Page<AdminSellerResponseDto> getAllSellers(
+    public ResponseEntity<ApiDataResponseDto> getAllSellers(
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(defaultValue = "0") int pageOffset,
             @RequestParam(defaultValue = "user.id") String sort,
             @RequestParam(required = false) String email
     ) {
+        Page<AdminSellerResponseDto> response = adminService.getAllSellers(pageSize, pageOffset, sort, email);
 
-        return adminService.getAllSellers(pageSize, pageOffset, sort, email);
+        ApiDataResponseDto dataResponse = ApiDataResponseDto.builder()
+                .message(messageResolver.getMessage("success.admin.sellers.fetch"))
+                .data(response)
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return new ResponseEntity<>(dataResponse,HttpStatus.OK);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
