@@ -80,33 +80,26 @@ public class SellerProductServiceImpl implements SellerProductService {
     }
 
     private ProductWithCategoryResponseDto mapToDto(Product product) {
-
-        ProductWithCategoryResponseDto dto = new ProductWithCategoryResponseDto();
-
-        dto.setProductId(product.getId());
-        dto.setName(product.getName());
-        dto.setBrand(product.getBrand());
-        dto.setIsActive(product.getIsActive());
-
-        dto.setCategoryName(product.getCategory().getName());
-
-        return dto;
+        return ProductWithCategoryResponseDto.builder()
+                .productId(product.getId())
+                .name(product.getName())
+                .brand(product.getBrand())
+                .isActive(product.getIsActive())
+                .categoryName(product.getCategory().getName())
+                .build();
     }
 
     private ProductVariationResponseDto mapVariationToDto(ProductVariation v) {
-
-        ProductVariationResponseDto dto = new ProductVariationResponseDto();
-
-        dto.setId(v.getId());
-        dto.setProductId(v.getProduct().getId());
-        dto.setPrice(v.getPrice());
-        dto.setQuantityAvailable(v.getQuantityAvailable());
-        dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
-        dto.setPrimaryImageName(
-                imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
-        );
-
-        return dto;
+        return ProductVariationResponseDto.builder()
+                .id(v.getId())
+                .productId(v.getProduct().getId())
+                .price(v.getPrice())
+                .quantityAvailable(v.getQuantityAvailable())
+                .metadata(metadataValidator.parseStoredMetadata(v.getMetadata()))
+                .primaryImageName(
+                        imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
+                )
+                .build();
     }
 
     @Override
@@ -152,19 +145,17 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         Product savedProduct = productRepository.save(product);
 
-        ProductResponseDto response = new ProductResponseDto();
-
-        response.setProductId(savedProduct.getId());
-        response.setName(savedProduct.getName());
-        response.setBrand(savedProduct.getBrand());
-        response.setIsActive(savedProduct.getIsActive());
-
         emailService.sendProductCreationEmailToAdmin(
                 product.getName(),
                 product.getSeller().getEmail()
         );
 
-        return response;
+        return ProductResponseDto.builder()
+                .productId(savedProduct.getId())
+                .name(savedProduct.getName())
+                .brand(savedProduct.getBrand())
+                .isActive(savedProduct.getIsActive())
+                .build();
     }
 
     @Override
@@ -231,18 +222,16 @@ public class SellerProductServiceImpl implements SellerProductService {
             );
         }
 
-        ProductVariationResponseDto response = new ProductVariationResponseDto();
-
-        response.setId(savedVariation.getId());
-        response.setProductId(product.getId());
-        response.setPrice(savedVariation.getPrice());
-        response.setQuantityAvailable(savedVariation.getQuantityAvailable());
-        response.setMetadata(metadataValidator.parseStoredMetadata(savedVariation.getMetadata()));
-        response.setPrimaryImageName(
-                imageStorageService.getVariationPrimaryImageUrl(product.getId(), savedVariation.getId())
-        );
-
-        return response;
+        return ProductVariationResponseDto.builder()
+                .id(savedVariation.getId())
+                .productId(product.getId())
+                .price(savedVariation.getPrice())
+                .quantityAvailable(savedVariation.getQuantityAvailable())
+                .metadata(metadataValidator.parseStoredMetadata(savedVariation.getMetadata()))
+                .primaryImageName(
+                        imageStorageService.getVariationPrimaryImageUrl(product.getId(), savedVariation.getId())
+                )
+                .build();
 
     }
 
@@ -438,13 +427,12 @@ public class SellerProductServiceImpl implements SellerProductService {
 
         Product updatedProduct = productRepository.save(product);
 
-        ProductResponseDto response = new ProductResponseDto();
-        response.setProductId(updatedProduct.getId());
-        response.setName(updatedProduct.getName());
-        response.setBrand(updatedProduct.getBrand());
-        response.setIsActive(updatedProduct.getIsActive());
-
-        return response;
+        return ProductResponseDto.builder()
+                .productId(updatedProduct.getId())
+                .name(updatedProduct.getName())
+                .brand(updatedProduct.getBrand())
+                .isActive(updatedProduct.getIsActive())
+                .build();
     }
 
     @Override

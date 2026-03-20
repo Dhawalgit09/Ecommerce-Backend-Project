@@ -53,19 +53,16 @@ public class CustomerProductServiceImpl implements CustomerProductService {
     }
 
     private ProductVariationResponseDto mapVariationToDto(ProductVariation v) {
-
-        ProductVariationResponseDto dto = new ProductVariationResponseDto();
-
-        dto.setId(v.getId());
-        dto.setProductId(v.getProduct().getId());
-        dto.setPrice(v.getPrice());
-        dto.setQuantityAvailable(v.getQuantityAvailable());
-        dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
-        dto.setPrimaryImageName(
-                imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
-        );
-
-        return dto;
+        return ProductVariationResponseDto.builder()
+                .id(v.getId())
+                .productId(v.getProduct().getId())
+                .price(v.getPrice())
+                .quantityAvailable(v.getQuantityAvailable())
+                .metadata(metadataValidator.parseStoredMetadata(v.getMetadata()))
+                .primaryImageName(
+                        imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
+                )
+                .build();
     }
 
     private List<Category> getLeafCategories(Category category) {
@@ -109,22 +106,17 @@ public class CustomerProductServiceImpl implements CustomerProductService {
             throw new InvalidRequestException("exception.product.variation.noneActive");
         }
 
-        CustomerProductViewResponseDto response = new CustomerProductViewResponseDto();
-
-        response.setProductId(product.getId());
-        response.setName(product.getName());
-        response.setBrand(product.getBrand());
-        response.setDescription(product.getDescription());
-
-        response.setCategoryName(product.getCategory().getName());
-
         List<ProductVariationResponseDto> variationDtos = variations.stream()
                 .map(this::mapVariationToDto)
                 .toList();
-
-        response.setVariations(variationDtos);
-
-        return response;
+        return CustomerProductViewResponseDto.builder()
+                .productId(product.getId())
+                .name(product.getName())
+                .brand(product.getBrand())
+                .description(product.getDescription())
+                .categoryName(product.getCategory().getName())
+                .variations(variationDtos)
+                .build();
     }
 
     @Override
@@ -197,21 +189,13 @@ public class CustomerProductServiceImpl implements CustomerProductService {
                         return null;
                     }
 
-                    CustomerProductListResponseDto dto = new CustomerProductListResponseDto();
-
-                    dto.setProductId(product.getId());
-                    dto.setName(product.getName());
-                    dto.setBrand(product.getBrand());
-                    dto.setCategoryName(product.getCategory().getName());
-
-                    List<ProductVariationResponseDto> variationDtos =
-                            variations.stream()
-                                    .map(this::mapVariationToDto)
-                                    .toList();
-
-                    dto.setVariations(variationDtos);
-
-                    return dto;
+                    return CustomerProductListResponseDto.builder()
+                            .productId(product.getId())
+                            .name(product.getName())
+                            .brand(product.getBrand())
+                            .categoryName(product.getCategory().getName())
+                            .variations(variations.stream().map(this::mapVariationToDto).toList())
+                            .build();
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -299,22 +283,13 @@ public class CustomerProductServiceImpl implements CustomerProductService {
                         return null;
                     }
 
-                    CustomerProductListResponseDto dto =
-                            new CustomerProductListResponseDto();
-
-                    dto.setProductId(product.getId());
-                    dto.setName(product.getName());
-                    dto.setBrand(product.getBrand());
-                    dto.setCategoryName(product.getCategory().getName());
-
-                    List<ProductVariationResponseDto> variationDtos =
-                            variations.stream()
-                                    .map(this::mapVariationToDto)
-                                    .toList();
-
-                    dto.setVariations(variationDtos);
-
-                    return dto;
+                    return CustomerProductListResponseDto.builder()
+                            .productId(product.getId())
+                            .name(product.getName())
+                            .brand(product.getBrand())
+                            .categoryName(product.getCategory().getName())
+                            .variations(variations.stream().map(this::mapVariationToDto).toList())
+                            .build();
                 })
                 .filter(Objects::nonNull)
                 .toList();

@@ -79,22 +79,22 @@ public class CustomerCategoryServiceImpl implements CustomerCategoryService {
                 parent = parent.getParentCategory();
             }
 
-            CustomerCategoryResponseDto dto = new CustomerCategoryResponseDto(
-                    category.getId(),
-                    category.getName(),
-                    metadataFields,
-                    parentChain
+            responseList.add(
+                    CustomerCategoryResponseDto.builder()
+                            .categoryId(category.getId())
+                            .categoryName(category.getName())
+                            .metadataFields(metadataFields)
+                            .parentCategoryChain(parentChain)
+                            .build()
             );
-
-            responseList.add(dto);
         }
 
-        return new ApiDataResponseDto(
-                "Categories fetched successfully",
-                responseList,
-                200,
-                LocalDateTime.now()
-        );
+        return ApiDataResponseDto.builder()
+                .message("Categories fetched successfully")
+                .data(responseList)
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 
     @Override
@@ -128,9 +128,16 @@ public class CustomerCategoryServiceImpl implements CustomerCategoryService {
             }
         }
 
-        PriceRangeDto priceRangeDto = new PriceRangeDto(minPrice, maxPrice);
+        PriceRangeDto priceRangeDto = PriceRangeDto.builder()
+                .minPrice(minPrice)
+                .maxPrice(maxPrice)
+                .build();
 
-        return new CategoryFilterResponseDto(metadataResponse, brands, priceRangeDto);
+        return CategoryFilterResponseDto.builder()
+                .metadataFields(metadataResponse)
+                .brands(brands)
+                .priceRange(priceRangeDto)
+                .build();
     }
 
     private void collectCategoryIds(Category category, List<UUID> ids) {
@@ -160,7 +167,12 @@ public class CustomerCategoryServiceImpl implements CustomerCategoryService {
                             .map(String::trim)
                             .toList();
 
-            response.add(new MetadataFieldResponseDto(fieldName, values));
+            response.add(
+                    MetadataFieldResponseDto.builder()
+                            .fieldName(fieldName)
+                            .fieldValues(values)
+                            .build()
+            );
         }
 
         return response;

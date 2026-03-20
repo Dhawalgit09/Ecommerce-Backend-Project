@@ -76,7 +76,12 @@ public class CategoryController {
         UUID categoryId = adminCategoryService.addCategory(dto);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(messageResolver.getMessage("success.category.create"), categoryId,200, LocalDateTime.now())
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.category.create"))
+                        .data(categoryId)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -113,12 +118,12 @@ public class CategoryController {
         UUID updatedId = adminCategoryService.updateCategory(id, dto);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.category.update"),
-                        updatedId,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.category.update"))
+                        .data(updatedId)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -152,12 +157,12 @@ public class CategoryController {
         CategoryFilterResponseDto response =
                 customerCategoryService.getCategoryFilters(categoryId);
 
-        return new ApiDataResponseDto(
-                messageResolver.getMessage("success.category.filter.fetch"),
-                response,
-                200,
-                LocalDateTime.now()
-        );
+        return ApiDataResponseDto.builder()
+                .message(messageResolver.getMessage("success.category.filter.fetch"))
+                .data(response)
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 
 }

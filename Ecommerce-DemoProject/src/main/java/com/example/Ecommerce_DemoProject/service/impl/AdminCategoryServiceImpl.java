@@ -67,12 +67,12 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         CategoryMetadataField savedField = metadataFieldRepository.save(field);
 
-        return new ApiDataResponseDto(
-                "Metadata field created successfully",
-                savedField.getId(),
-                200,
-                LocalDateTime.now()
-        );
+        return ApiDataResponseDto.builder()
+                .message("Metadata field created successfully")
+                .data(savedField.getId())
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 
     @Override
@@ -116,18 +116,18 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         List<CategoryMetadataFieldResponseDto> response =
                 page.getContent()
                         .stream()
-                        .map(field -> new CategoryMetadataFieldResponseDto(
-                                field.getId(),
-                                field.getName()
-                        ))
+                        .map(field -> CategoryMetadataFieldResponseDto.builder()
+                                .id(field.getId())
+                                .name(field.getName())
+                                .build())
                         .collect(Collectors.toList());
 
-        return new ApiDataResponseDto(
-                "Metadata fields fetched successfully",
-                response,
-                200,
-                LocalDateTime.now()
-        );
+        return ApiDataResponseDto.builder()
+                .message("Metadata fields fetched successfully")
+                .data(response)
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 
     @Override
@@ -207,15 +207,15 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
                     .orElseThrow(() ->
                             new CategoryNotFoundException("exception.category.notFound"));
 
-            CategoryResponseDto dto = new CategoryResponseDto();
-
-            dto.setId(category.getId());
-            dto.setName(category.getName());
-            dto.setParentHierarchy(getParentHierarchy(category));
-            dto.setChildCategories(getChildren(category));
-            dto.setMetadataFields(getMetadata(category));
-
-            responseList.add(dto);
+            responseList.add(
+                    CategoryResponseDto.builder()
+                            .id(category.getId())
+                            .name(category.getName())
+                            .parentHierarchy(getParentHierarchy(category))
+                            .childCategories(getChildren(category))
+                            .metadataFields(getMetadata(category))
+                            .build()
+            );
 
             return new PageImpl<>(responseList, pageable, 1);
         }
@@ -224,18 +224,15 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         for (Category category : categoryPage.getContent()) {
 
-            CategoryResponseDto dto = new CategoryResponseDto();
-
-            dto.setId(category.getId());
-
-            dto.setName(category.getName());
-
-            dto.setParentHierarchy(getParentHierarchy(category));
-
-            dto.setChildCategories(getChildren(category));
-            dto.setMetadataFields(getMetadata(category));
-
-            responseList.add(dto);
+            responseList.add(
+                    CategoryResponseDto.builder()
+                            .id(category.getId())
+                            .name(category.getName())
+                            .parentHierarchy(getParentHierarchy(category))
+                            .childCategories(getChildren(category))
+                            .metadataFields(getMetadata(category))
+                            .build()
+            );
         }
 
         return new PageImpl<>(responseList, pageable, categoryPage.getTotalElements());
@@ -414,11 +411,11 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         CategoryMetadataFieldValues saved =
                 categoryMetadataFieldValuesRepository.save(entity);
 
-        return new ApiDataResponseDto(
-                "Metadata field values added successfully",
-                saved.getId(),
-                200,
-                LocalDateTime.now()
-        );
+        return ApiDataResponseDto.builder()
+                .message("Metadata field values added successfully")
+                .data(saved.getId())
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 }

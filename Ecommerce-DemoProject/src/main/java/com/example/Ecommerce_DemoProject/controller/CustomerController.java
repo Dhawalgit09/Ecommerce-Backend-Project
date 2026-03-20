@@ -42,22 +42,22 @@ public class CustomerController {
             @Valid @RequestBody CustomerRegisterRequestDto request
     ) {
         customerService.registerCustomer(request);
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.customer.register"),
-                HttpStatus.CREATED.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.customer.register"))
+                .status(HttpStatus.CREATED.value())
+                .timestamp(LocalDateTime.now())
+                .build();
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/activate")
     public ResponseEntity<ApiResponseDto> activateCustomer(@RequestParam String token) {
         customerService.activateCustomer(token);
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.customer.activate"),
-                HttpStatus.OK.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.customer.activate"))
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
@@ -66,11 +66,11 @@ public class CustomerController {
 
         customerService.resendActivationLink(request.getEmail());
 
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.customer.activation.resend"),
-                HttpStatus.OK.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.customer.activation.resend"))
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
@@ -112,12 +112,12 @@ public class CustomerController {
                 customerService.updateCustomerProfile(email, requestDto, image);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.profile.update"),
-                        updatedFields,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.profile.update"))
+                        .data(updatedFields)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -134,11 +134,11 @@ public class CustomerController {
         customerService.updatePassword(authentication.getName(), dto, token);
 
         return ResponseEntity.ok(
-                new ApiResponseDto(
-                        messageResolver.getMessage("success.password.update"),
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.password.update"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -152,7 +152,11 @@ public class CustomerController {
         customerService.addAddress(dto, authentication.getName());
 
         return ResponseEntity.ok(
-                new ApiResponseDto(messageResolver.getMessage("success.address.add"),200,LocalDateTime.now()));
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.address.add"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build());
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -165,7 +169,11 @@ public class CustomerController {
         customerService.deleteAddress(addressId, authentication);
 
         return ResponseEntity.ok(
-                new ApiResponseDto(messageResolver.getMessage("success.address.delete"),200,LocalDateTime.now()));
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.address.delete"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build());
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -179,6 +187,10 @@ public class CustomerController {
         customerService.updateAddress(addressId, dto, authentication);
 
         return ResponseEntity.ok(
-                new ApiResponseDto(messageResolver.getMessage("success.address.update"),200,LocalDateTime.now()));
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.address.update"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build());
     }
 }

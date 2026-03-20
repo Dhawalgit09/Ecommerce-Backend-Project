@@ -55,8 +55,12 @@ public class ProductController {
 
         ProductResponseDto response = sellerProductService.addProduct(dto);
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.product.add"),response,200, LocalDateTime.now()));
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.add"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build());
     }
 
     @PreAuthorize("hasRole('SELLER')")
@@ -70,7 +74,12 @@ public class ProductController {
                 sellerProductService.addVariation(dto, primaryImage, secondaryImages);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(messageResolver.getMessage("success.product.variation.add"),response,200,LocalDateTime.now()));
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.variation.add"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build());
     }
 
     @PreAuthorize("hasRole('SELLER')")
@@ -90,12 +99,12 @@ public class ProductController {
                 );
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.products.fetch"),
-                        response.getContent(),
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.products.fetch"))
+                        .data(response.getContent())
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -116,12 +125,12 @@ public class ProductController {
                 );
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.product.variations.fetch"),
-                        response.getContent(),
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.variations.fetch"))
+                        .data(response.getContent())
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -133,11 +142,11 @@ public class ProductController {
         sellerProductService.deleteProduct(productId);
 
         return ResponseEntity.ok(
-                new ApiResponseDto(
-                        messageResolver.getMessage("success.product.delete"),
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.delete"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -151,12 +160,12 @@ public class ProductController {
                 sellerProductService.updateProduct(productId, dto);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.product.update"),
-                        response,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.update"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -178,12 +187,12 @@ public class ProductController {
                 );
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.product.variation.update"),
-                        response,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.variation.update"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -196,12 +205,12 @@ public class ProductController {
                 customerProductService.viewProduct(productId);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.product.fetch"),
-                        response,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.product.fetch"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -219,12 +228,12 @@ public class ProductController {
                 .viewAllProducts(max, offset, sort, order, categoryId);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.products.fetch"),
-                        response,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.products.fetch"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -242,12 +251,12 @@ public class ProductController {
                 .viewSimilarProducts(productId, max, offset, sort, order);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.products.similar.fetch"),
-                        response,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.products.similar.fetch"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -268,12 +277,12 @@ public class ProductController {
         );
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.admin.products.fetch"),
-                        response,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.admin.products.fetch"))
+                        .data(response)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -287,12 +296,12 @@ public class ProductController {
         adminProductService.activateDeactivateProduct(productId, active);
 
         return ResponseEntity.ok(
-                new ApiResponseDto(
-                        active ? messageResolver.getMessage("success.product.activate")
-                                : messageResolver.getMessage("success.product.deactivate"),
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiResponseDto.builder()
+                        .message(active ? messageResolver.getMessage("success.product.activate")
+                                : messageResolver.getMessage("success.product.deactivate"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 }

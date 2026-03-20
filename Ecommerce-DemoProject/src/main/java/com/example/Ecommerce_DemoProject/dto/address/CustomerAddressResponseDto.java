@@ -1,11 +1,16 @@
 package com.example.Ecommerce_DemoProject.dto.address;
 
-import lombok.Builder;
 import lombok.Data;
+import lombok.Builder;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class CustomerAddressResponseDto {
 
     private UUID addressId;

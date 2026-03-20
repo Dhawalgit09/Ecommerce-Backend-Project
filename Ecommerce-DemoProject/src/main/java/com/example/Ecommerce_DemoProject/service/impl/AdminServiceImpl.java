@@ -49,41 +49,28 @@ public class AdminServiceImpl implements AdminService {
     }
 
     private AdminCustomerResponseDto convertCustomerToDto(Customer customer) {
-
-        AdminCustomerResponseDto dto = new AdminCustomerResponseDto();
-
-        dto.setId(customer.getUser().getId());
-
-        dto.setEmail(customer.getUser().getEmail());
-
-        dto.setActive(customer.getUser().isActive());
-
         String fullName =
                 customer.getUser().getFirstName() + " " +
                         customer.getUser().getLastName();
-
-        dto.setFullName(fullName);
-
-        return dto;
+        return AdminCustomerResponseDto.builder()
+                .id(customer.getUser().getId())
+                .email(customer.getUser().getEmail())
+                .isActive(customer.getUser().isActive())
+                .fullName(fullName)
+                .build();
     }
 
     private AdminSellerResponseDto convertSellerToDto(Seller seller) {
-
-        AdminSellerResponseDto dto = new AdminSellerResponseDto();
-
-        dto.setId(seller.getUser().getId());
-
-        dto.setEmail(seller.getUser().getEmail());
-
-        dto.setActive(seller.getUser().isActive());
-
         String fullName =
                 seller.getUser().getFirstName() + " " +
                         seller.getUser().getLastName();
-
-        dto.setFullName(fullName);
-
-        dto.setCompanyName(seller.getCompanyName());
+        AdminSellerResponseDto.AdminSellerResponseDtoBuilder builder = AdminSellerResponseDto.builder()
+                .id(seller.getUser().getId())
+                .email(seller.getUser().getEmail())
+                .active(seller.getUser().isActive())
+                .fullName(fullName)
+                .companyName(seller.getCompanyName())
+                .companyContact(seller.getCompanyContact());
 
         addressRepository.findFirstByUser(seller.getUser())
                 .ifPresent(address -> {
@@ -95,13 +82,10 @@ public class AdminServiceImpl implements AdminService {
                                     address.getCountry() + " - " +
                                     address.getZipCode();
 
-                    dto.setCompanyAddress(fullAddress);
+                    builder.companyAddress(fullAddress);
 
                 });
-
-        dto.setCompanyContact(seller.getCompanyContact());
-
-        return dto;
+        return builder.build();
     }
 
     @Override

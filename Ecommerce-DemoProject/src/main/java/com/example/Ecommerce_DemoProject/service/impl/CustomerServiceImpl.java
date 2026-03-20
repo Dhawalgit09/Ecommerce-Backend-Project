@@ -210,37 +210,29 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findById(user.getId())
                 .orElseThrow(() -> new CustomerNotFoundException("exception.customer.notFound"));
 
-        CustomerProfileResponseDto dto = new CustomerProfileResponseDto();
-
-        dto.setId(user.getId());
-        dto.setFirstName(user.getFirstName());
-        dto.setLastName(user.getLastName());
-        dto.setIsActive(user.isActive());
-        dto.setContact(user.getPhoneNumber());
-        dto.setImage(imageStorageService.getUserImageUrl(user.getId()));
-
         List<Address> addresses = addressRepository.findByUser(user);
 
         List<CustomerAddressResponseDto> addressDtos = addresses.stream()
                 .map(address -> {
-
-                    CustomerAddressResponseDto addressDto = new CustomerAddressResponseDto();
-
-                    addressDto.setAddressId(address.getId());
-                    addressDto.setCity(address.getCity());
-                    addressDto.setState(address.getState());
-                    addressDto.setCountry(address.getCountry());
-                    addressDto.setAddressLine(address.getAddressLine());
-                    addressDto.setZipCode(address.getZipCode());
-                    addressDto.setLabel(address.getLabel());
-
-                    return addressDto;
-
+                    return CustomerAddressResponseDto.builder()
+                            .addressId(address.getId())
+                            .city(address.getCity())
+                            .state(address.getState())
+                            .country(address.getCountry())
+                            .addressLine(address.getAddressLine())
+                            .zipCode(address.getZipCode())
+                            .label(address.getLabel())
+                            .build();
                 }).toList();
-
-        dto.setAddresses(addressDtos);
-
-        return dto;
+        return CustomerProfileResponseDto.builder()
+                .id(user.getId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .isActive(user.isActive())
+                .contact(user.getPhoneNumber())
+                .image(imageStorageService.getUserImageUrl(user.getId()))
+                .addresses(addressDtos)
+                .build();
     }
 
     @Override
@@ -263,19 +255,15 @@ public class CustomerServiceImpl implements CustomerService {
 
         List<CustomerAddressResponseDto> addressDtos = addresses.stream()
                 .map(address -> {
-
-                    CustomerAddressResponseDto addressDto = new CustomerAddressResponseDto();
-
-                    addressDto.setAddressId(address.getId());
-                    addressDto.setCity(address.getCity());
-                    addressDto.setState(address.getState());
-                    addressDto.setCountry(address.getCountry());
-                    addressDto.setAddressLine(address.getAddressLine());
-                    addressDto.setZipCode(address.getZipCode());
-                    addressDto.setLabel(address.getLabel());
-
-                    return addressDto;
-
+                    return CustomerAddressResponseDto.builder()
+                            .addressId(address.getId())
+                            .city(address.getCity())
+                            .state(address.getState())
+                            .country(address.getCountry())
+                            .addressLine(address.getAddressLine())
+                            .zipCode(address.getZipCode())
+                            .label(address.getLabel())
+                            .build();
                 }).toList();
 
         return addressDtos;

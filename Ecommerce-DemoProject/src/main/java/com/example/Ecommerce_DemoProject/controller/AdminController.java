@@ -62,11 +62,11 @@ public class AdminController {
 
         adminService.activateCustomer(customerId);
 
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.admin.customer.activate"),
-                HttpStatus.OK.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.admin.customer.activate"))
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
@@ -78,11 +78,11 @@ public class AdminController {
 
         adminService.deactivateCustomer(customerId);
 
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.admin.customer.deactivate"),
-                HttpStatus.OK.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.admin.customer.deactivate"))
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return ResponseEntity.ok(response);
     }
@@ -95,11 +95,11 @@ public class AdminController {
 
         adminService.activateSeller(sellerId);
 
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.admin.seller.activate"),
-                HttpStatus.OK.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.admin.seller.activate"))
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
@@ -111,11 +111,11 @@ public class AdminController {
 
         adminService.deactivateSeller(sellerId);
 
-        ApiResponseDto response = new ApiResponseDto(
-                messageResolver.getMessage("success.admin.seller.deactivate"),
-                HttpStatus.OK.value(),
-                LocalDateTime.now()
-        );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.admin.seller.deactivate"))
+                .status(HttpStatus.OK.value())
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return ResponseEntity.ok(response);
     }

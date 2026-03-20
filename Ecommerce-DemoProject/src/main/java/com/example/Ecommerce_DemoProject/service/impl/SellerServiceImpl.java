@@ -127,11 +127,11 @@ public class SellerServiceImpl implements SellerService {
 
         emailService.sendSellerRegistrationEmail(user.getEmail());
 
-        return new SellerRegisterResponseDto(
-                "Seller registered successfully. Waiting for admin approval.",
-                user.getEmail(),
-                seller.getCompanyName()
-        );
+        return SellerRegisterResponseDto.builder()
+                .message("Seller registered successfully. Waiting for admin approval.")
+                .email(user.getEmail())
+                .companyName(seller.getCompanyName())
+                .build();
     }
 
     @Override
@@ -155,33 +155,30 @@ public class SellerServiceImpl implements SellerService {
         Seller seller = sellerRepository.findById(user.getId())
                 .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
-        SellerProfileResponseDto dto = new SellerProfileResponseDto();
-
-        dto.setId(user.getId());
-        dto.setFirstName(user.getFirstName());
-        dto.setLastName(user.getLastName());
-        dto.setIsActive(user.isActive());
-        dto.setImage(imageStorageService.getUserImageUrl(user.getId()));
-
-        dto.setCompanyName(seller.getCompanyName());
-        dto.setCompanyContact(seller.getCompanyContact());
-        dto.setGst(seller.getGst());
-
+        SellerProfileResponseDto.SellerProfileResponseDtoBuilder builder = SellerProfileResponseDto.builder()
+                .id(user.getId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .isActive(user.isActive())
+                .image(imageStorageService.getUserImageUrl(user.getId()))
+                .companyName(seller.getCompanyName())
+                .companyContact(seller.getCompanyContact())
+                .gst(seller.getGst());
 
         Optional<Address> addressOptional = addressRepository.findFirstByUser(user);
 
         if (addressOptional.isPresent()) {
 
             Address address = addressOptional.get();
-            dto.setAddressId(address.getId());
-            dto.setCity(address.getCity());
-            dto.setState(address.getState());
-            dto.setCountry(address.getCountry());
-            dto.setAddressLine(address.getAddressLine());
-            dto.setZipCode(address.getZipCode());
+            builder.addressId(address.getId())
+                    .city(address.getCity())
+                    .state(address.getState())
+                    .country(address.getCountry())
+                    .addressLine(address.getAddressLine())
+                    .zipCode(address.getZipCode());
         }
 
-        return dto;
+        return builder.build();
     }
 
     @Override

@@ -101,7 +101,10 @@ public class AuthServiceImpl implements AuthService {
         token.setTokenType(TokenType.REFRESH);
         userTokenRepository.save(token);
 
-        return new LoginResponseDto(accessToken,refreshToken);
+        return LoginResponseDto.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .build();
     }
 
     @Override
@@ -118,7 +121,10 @@ public class AuthServiceImpl implements AuthService {
 
         String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRoles());
 
-        return new LoginResponseDto(newAccessToken, request.getRefreshToken());
+        return LoginResponseDto.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(request.getRefreshToken())
+                .build();
     }
 
 

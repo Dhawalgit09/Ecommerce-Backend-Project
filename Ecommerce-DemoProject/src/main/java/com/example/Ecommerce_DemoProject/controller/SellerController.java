@@ -70,12 +70,12 @@ public class SellerController {
         List<String> updatedFields = sellerService.updateSellerProfile(email, requestDto, image);
 
         return ResponseEntity.ok(
-                new ApiDataResponseDto(
-                        messageResolver.getMessage("success.profile.update"),
-                        updatedFields,
-                        200,
-                        LocalDateTime.now()
-                )
+                ApiDataResponseDto.builder()
+                        .message(messageResolver.getMessage("success.profile.update"))
+                        .data(updatedFields)
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -89,7 +89,11 @@ public class SellerController {
         sellerService.updatePassword(authentication.getName(), dto,token);
 
         return ResponseEntity.ok(
-                new ApiResponseDto(messageResolver.getMessage("success.password.update"),200,LocalDateTime.now())
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.password.update"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 
@@ -103,7 +107,11 @@ public class SellerController {
         sellerService.updateAddress(addressId, dto, authentication);
         System.out.println("Entered Controller");
         return ResponseEntity.ok(
-                new ApiResponseDto(messageResolver.getMessage("success.address.update"),200,LocalDateTime.now())
+                ApiResponseDto.builder()
+                        .message(messageResolver.getMessage("success.address.update"))
+                        .status(200)
+                        .timestamp(LocalDateTime.now())
+                        .build()
         );
     }
 

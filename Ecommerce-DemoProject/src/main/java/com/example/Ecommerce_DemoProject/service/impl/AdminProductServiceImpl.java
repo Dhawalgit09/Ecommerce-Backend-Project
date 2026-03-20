@@ -59,18 +59,16 @@ public class AdminProductServiceImpl implements AdminProductService {
     }
 
     private ProductVariationResponseDto mapVariation(ProductVariation v) {
-        ProductVariationResponseDto dto = new ProductVariationResponseDto();
-
-        dto.setId(v.getId());
-        dto.setProductId(v.getProduct().getId());
-        dto.setPrice(v.getPrice());
-        dto.setQuantityAvailable(v.getQuantityAvailable());
-        dto.setMetadata(metadataValidator.parseStoredMetadata(v.getMetadata()));
-        dto.setPrimaryImageName(
-                imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
-        );
-
-        return dto;
+        return ProductVariationResponseDto.builder()
+                .id(v.getId())
+                .productId(v.getProduct().getId())
+                .price(v.getPrice())
+                .quantityAvailable(v.getQuantityAvailable())
+                .metadata(metadataValidator.parseStoredMetadata(v.getMetadata()))
+                .primaryImageName(
+                        imageStorageService.getVariationPrimaryImageUrl(v.getProduct().getId(), v.getId())
+                )
+                .build();
     }
 
     private List<Category> getLeafCategories(Category category) {
@@ -90,20 +88,13 @@ public class AdminProductServiceImpl implements AdminProductService {
         List<ProductVariation> variations =
                 productVariationRepository.findByProduct(product);
 
-        CustomerProductListResponseDto dto = new CustomerProductListResponseDto();
-
-        dto.setProductId(product.getId());
-        dto.setName(product.getName());
-        dto.setBrand(product.getBrand());
-        dto.setCategoryName(
-                product.getCategory() != null ? product.getCategory().getName() : null
-        );
-
-        dto.setVariations(
-                variations.stream().map(this::mapVariation).toList()
-        );
-
-        return dto;
+        return CustomerProductListResponseDto.builder()
+                .productId(product.getId())
+                .name(product.getName())
+                .brand(product.getBrand())
+                .categoryName(product.getCategory() != null ? product.getCategory().getName() : null)
+                .variations(variations.stream().map(this::mapVariation).toList())
+                .build();
     }
 
     @Override

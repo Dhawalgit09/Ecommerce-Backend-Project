@@ -29,23 +29,16 @@ public class SellerCategoryServiceImpl implements SellerCategoryService {
 
         List<Category> leafCategories = categoryRepository.findLeafCategories();
         if(leafCategories.isEmpty()){
-            return new ApiDataResponseDto(
-                    "No categories found",
-                    Collections.emptyList(),
-                    200,
-                    LocalDateTime.now()
-            );
+            return ApiDataResponseDto.builder()
+                    .message("No categories found")
+                    .data(Collections.emptyList())
+                    .status(200)
+                    .timestamp(LocalDateTime.now())
+                    .build();
         }
         List<CategoryFieldDto> responseList = new ArrayList<>();
 
         for (Category category : leafCategories) {
-
-            CategoryFieldDto categoryDto = new CategoryFieldDto();
-
-            categoryDto.setCategoryId(category.getId());
-            categoryDto.setCategoryName(category.getName());
-
-            categoryDto.setParentCategoryChain(getParentChain(category));
 
             List<MetadataFieldResponseDto> metadataList = new ArrayList<>();
 
@@ -53,32 +46,32 @@ public class SellerCategoryServiceImpl implements SellerCategoryService {
 
                 for (CategoryMetadataFieldValues metadata : category.getMetadataFields()) {
 
-                    MetadataFieldResponseDto metadataDto = new MetadataFieldResponseDto();
-
-                    metadataDto.setFieldName(
-                            metadata.getCategoryMetadataField().getName()
-                    );
-
                     List<String> values =
                             Arrays.asList(metadata.getFieldValues().split(","));
-
-                    metadataDto.setFieldValues(values);
-
-                    metadataList.add(metadataDto);
+                    metadataList.add(
+                            MetadataFieldResponseDto.builder()
+                                    .fieldName(metadata.getCategoryMetadataField().getName())
+                                    .fieldValues(values)
+                                    .build()
+                    );
                 }
             }
-
-            categoryDto.setMetadataFields(metadataList);
-
-            responseList.add(categoryDto);
+            responseList.add(
+                    CategoryFieldDto.builder()
+                            .categoryId(category.getId())
+                            .categoryName(category.getName())
+                            .parentCategoryChain(getParentChain(category))
+                            .metadataFields(metadataList)
+                            .build()
+            );
         }
 
-        return new ApiDataResponseDto(
-                "Leaf categories fetched successfully",
-                responseList,
-                200,
-                LocalDateTime.now()
-        );
+        return ApiDataResponseDto.builder()
+                .message("Leaf categories fetched successfully")
+                .data(responseList)
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
     }
 
     private List<String> getParentChain(Category category) {

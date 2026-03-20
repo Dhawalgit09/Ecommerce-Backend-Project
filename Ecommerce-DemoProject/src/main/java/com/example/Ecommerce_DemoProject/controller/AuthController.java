@@ -38,12 +38,11 @@ public class AuthController {
     public ResponseEntity<ApiResponseDto> logout(HttpServletRequest request) {
 
         authService.logout(request.getHeader("Authorization"));
-        ApiResponseDto response =
-                new ApiResponseDto(
-                        messageResolver.getMessage("success.auth.logout"),
-                        200,
-                        LocalDateTime.now()
-                );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.auth.logout"))
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return ResponseEntity.ok(response);
     }
@@ -61,12 +60,11 @@ public class AuthController {
 
         authService.generateResetToken(requestDto);
 
-        ApiResponseDto response =
-                new ApiResponseDto(
-                        messageResolver.getMessage("success.auth.forgotPassword"),
-                        200,
-                        LocalDateTime.now()
-                );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.auth.forgotPassword"))
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return ResponseEntity.ok(response);
     }
@@ -78,12 +76,11 @@ public class AuthController {
 
         authService.resetPassword(requestDto);
 
-        ApiResponseDto response =
-                new ApiResponseDto(
-                        messageResolver.getMessage("success.auth.resetPassword"),
-                        200,
-                        LocalDateTime.now()
-                );
+        ApiResponseDto response = ApiResponseDto.builder()
+                .message(messageResolver.getMessage("success.auth.resetPassword"))
+                .status(200)
+                .timestamp(LocalDateTime.now())
+                .build();
 
         return ResponseEntity.ok(response);
     }
