@@ -156,7 +156,7 @@ public class CustomerController {
         return ResponseEntity.ok(
                 ApiResponseDto.builder()
                         .message(messageResolver.getMessage("success.address.add"))
-                        .status(200)
+                        .status(201)
                         .timestamp(LocalDateTime.now())
                         .build());
     }

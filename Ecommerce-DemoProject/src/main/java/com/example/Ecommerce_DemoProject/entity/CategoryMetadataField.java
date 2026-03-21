@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import tools.jackson.core.ObjectReadContext;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "category_metadata_field")
-public class CategoryMetadataField {
+public class CategoryMetadataField extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -51,7 +51,7 @@ public class ProductController {
                 ApiDataResponseDto.builder()
                         .message(messageResolver.getMessage("success.product.add"))
                         .data(response)
-                        .status(200)
+                        .status(201)
                         .timestamp(LocalDateTime.now())
                         .build());
     }
@@ -70,7 +70,7 @@ public class ProductController {
                 ApiDataResponseDto.builder()
                         .message(messageResolver.getMessage("success.product.variation.add"))
                         .data(response)
-                        .status(200)
+                        .status(201)
                         .timestamp(LocalDateTime.now())
                         .build());
     }

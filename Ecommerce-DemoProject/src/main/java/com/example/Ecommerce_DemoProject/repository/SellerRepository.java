@@ -19,5 +19,5 @@ public interface SellerRepository extends JpaRepository<Seller, UUID> {
 
     boolean existsByCompanyContact(String companyContact);
 
-    Optional<Seller> findByUser(User user);
+    Optional<Seller> findByUserId(UUID userId);
 }

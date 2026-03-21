@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -33,14 +32,6 @@ public class ProductVariation extends BaseEntity{
 
     @Column(nullable = false, columnDefinition = "json")
     private String metadata;
-
-    @Column(name = "primary_image_name")
-    private String primaryImageName;
-
-    @ElementCollection
-    @CollectionTable(name = "product_variation_secondary_images")
-    @Column(name = "image")
-    private List<String> secondaryImages;
 
     @Column(name = "is_active")
     private Boolean isActive = false;

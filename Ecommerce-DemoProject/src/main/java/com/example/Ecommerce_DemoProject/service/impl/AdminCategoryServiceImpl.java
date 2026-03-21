@@ -72,7 +72,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         return ApiDataResponseDto.builder()
                 .message("Metadata field created successfully")
                 .data(savedField.getId())
-                .status(200)
+                .status(201)
                 .timestamp(LocalDateTime.now())
                 .build();
     }
@@ -151,6 +151,8 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
             if (productRepository.existsByCategory_Id(parentCategory.getId())) {
                 throw new InvalidRequestException("exception.category.parent.hasProducts");
             }
+
+            validateNameAgainstAncestors(parentCategory, name);
         }
 
         if (parentCategory == null) {
@@ -328,6 +330,11 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
             );
         }
 
+        if (parent != null) {
+            validateNameAgainstAncestors(parent, newName);
+        }
+        validateNameWithinSubtree(category, newName, categoryId);
+
         if (parent == null) {
 
             categoryRepository.findByNameAndParentCategoryIsNull(newName)
@@ -358,6 +365,35 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         categoryRepository.save(category);
 
         return category.getId();
+    }
+
+    private void validateNameAgainstAncestors(Category category, String name) {
+
+        Category current = category;
+        while (current != null) {
+            if (!Boolean.TRUE.equals(current.getIsDeleted())
+                    && current.getName().equalsIgnoreCase(name)) {
+                throw new InvalidRequestException("exception.category.exists.tree");
+            }
+            current = current.getParentCategory();
+        }
+    }
+
+    private void validateNameWithinSubtree(Category category, String name, UUID excludedCategoryId) {
+
+        if (category == null || Boolean.TRUE.equals(category.getIsDeleted())) {
+            return;
+        }
+
+        if ((excludedCategoryId == null || !category.getId().equals(excludedCategoryId))
+                && category.getName().equalsIgnoreCase(name)) {
+            throw new InvalidRequestException("exception.category.exists.tree");
+        }
+
+        List<Category> children = categoryRepository.findByParentCategory(category);
+        for (Category child : children) {
+            validateNameWithinSubtree(child, name, excludedCategoryId);
+        }
     }
 
     @Override
@@ -430,7 +466,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         return ApiDataResponseDto.builder()
                 .message("Metadata field values added successfully")
                 .data(saved.getId())
-                .status(200)
+                .status(201)
                 .timestamp(LocalDateTime.now())
                 .build();
     }

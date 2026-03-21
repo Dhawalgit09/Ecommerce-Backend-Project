@@ -2,14 +2,17 @@ package com.example.Ecommerce_DemoProject.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
-import lombok.Data;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "users")
 public class User extends BaseEntity {
@@ -43,8 +46,6 @@ public class User extends BaseEntity {
 
     @Column(nullable = false)
     private boolean isLocked = false;
-
-    private String image;
 
     private Integer invalidAttemptCount = 0;
     private LocalDateTime passwordUpdateDate;

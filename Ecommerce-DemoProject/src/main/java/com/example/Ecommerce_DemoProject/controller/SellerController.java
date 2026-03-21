@@ -8,7 +8,6 @@ import com.example.Ecommerce_DemoProject.dto.seller.SellerProfileResponseDto;
 import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterRequestDto;
 import com.example.Ecommerce_DemoProject.dto.seller.SellerRegisterResponseDto;
 import com.example.Ecommerce_DemoProject.dto.seller.UpdateSellerProfileRequestDto;
-import com.example.Ecommerce_DemoProject.exception.InvalidTokenException;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.SellerService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +42,7 @@ public class SellerController {
 
         SellerRegisterResponseDto response = sellerService.registerSeller(request);
 
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response,HttpStatus.CREATED);
     }
 
     @PreAuthorize("hasRole('SELLER')")

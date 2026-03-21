@@ -207,7 +207,7 @@ public class SellerServiceImpl implements SellerService {
         if (!user.isActive()) {
             throw new AccountNotActivatedException("exception.seller.notActivated");
         }
-        Seller seller = sellerRepository.findByUser(user)
+        Seller seller = sellerRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
         if (dto.getFirstName() == null &&
@@ -316,7 +316,7 @@ public class SellerServiceImpl implements SellerService {
             throw new AccountNotActivatedException("exception.seller.notActive");
         }
 
-        sellerRepository.findByUser(user)
+        sellerRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new SellerNotFoundException("exception.seller.notFound"));
 
         Address address = addressRepository.findById(addressId)

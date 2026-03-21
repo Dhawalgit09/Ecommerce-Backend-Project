@@ -1,5 +1,9 @@
 package com.example.Ecommerce_DemoProject.service;
 
+import com.example.Ecommerce_DemoProject.scheduler.InventoryReminderEmailItem;
+
+import java.util.List;
+
 public interface EmailService {
 
     void sendActivationEmail(String toEmail, String token);
@@ -25,4 +29,6 @@ public interface EmailService {
     void sendProductActivatedEmail(String email, String productName);
 
     void sendProductDeactivatedEmail(String email, String productName);
+
+    void sendSellerInventoryReminder(String email, String sellerName, List<InventoryReminderEmailItem> items);
 }

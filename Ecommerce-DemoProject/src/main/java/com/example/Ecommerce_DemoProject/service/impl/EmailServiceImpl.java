@@ -2,11 +2,15 @@ package com.example.Ecommerce_DemoProject.service.impl;
 
 import com.example.Ecommerce_DemoProject.exception.EmailSendException;
 import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
+import com.example.Ecommerce_DemoProject.scheduler.InventoryReminderEmailItem;
 import com.example.Ecommerce_DemoProject.service.EmailService;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Locale;
 
 @Service
 public class EmailServiceImpl implements EmailService {
@@ -223,6 +227,71 @@ public class EmailServiceImpl implements EmailService {
         } catch (Exception e) {
             throw new EmailSendException("exception.email.send.productDeactivated");
         }
+    }
+
+    @Override
+    @Async
+    public void sendSellerInventoryReminder(
+            String email,
+            String sellerName,
+            List<InventoryReminderEmailItem> items
+    ) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(email);
+            message.setSubject(messageResolver.getMessage("email.inventoryReminder.subject"));
+            message.setText(buildInventoryReminderBody(sellerName, items));
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new EmailSendException("exception.email.send.inventoryReminder");
+        }
+    }
+
+    private String buildInventoryReminderBody(
+            String sellerName,
+            List<InventoryReminderEmailItem> items
+    ) {
+        String resolvedSellerName =
+                sellerName == null || sellerName.isBlank() ? "Seller" : sellerName.trim();
+
+        StringBuilder body = new StringBuilder();
+        body.append(messageResolver.getMessage("email.inventoryReminder.greeting", resolvedSellerName))
+                .append("\n\n")
+                .append(messageResolver.getMessage("email.inventoryReminder.intro"))
+                .append("\n\n");
+
+        for (InventoryReminderEmailItem item : items) {
+            body.append("- ")
+                    .append(item.productName());
+
+            if (item.productBrand() != null && !item.productBrand().isBlank()) {
+                body.append(" (").append(item.productBrand().trim()).append(")");
+            }
+
+            body.append("\n")
+                    .append("  ")
+                    .append(messageResolver.getMessage("email.inventoryReminder.quantityLabel"))
+                    .append(": ")
+                    .append(item.quantityAvailable())
+                    .append("\n")
+                    .append("  ")
+                    .append(messageResolver.getMessage("email.inventoryReminder.priceLabel"))
+                    .append(": ")
+                    .append(String.format(Locale.US, "%.2f", item.price()));
+
+            if (item.metadata() != null && !item.metadata().isBlank()) {
+                body.append("\n")
+                        .append("  ")
+                        .append(messageResolver.getMessage("email.inventoryReminder.metadataLabel"))
+                        .append(": ")
+                        .append(item.metadata());
+            }
+
+            body.append("\n\n");
+        }
+
+        body.append(messageResolver.getMessage("email.inventoryReminder.footer"));
+        return body.toString();
     }
 
 }
