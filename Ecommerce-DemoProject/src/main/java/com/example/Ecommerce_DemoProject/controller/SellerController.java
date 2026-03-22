@@ -86,7 +86,10 @@ public class SellerController {
             Authentication authentication, HttpServletRequest request
     ) {
 
-        String token = request.getHeader("Authorization".substring(7));
+        String authHeader = request.getHeader("Authorization");
+        String token = authHeader != null && authHeader.startsWith("Bearer ")
+                ? authHeader.substring(7)
+                : authHeader;
 
         sellerService.updatePassword(authentication.getName(), dto,token);
 

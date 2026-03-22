@@ -1,6 +1,6 @@
 package com.example.Ecommerce_DemoProject.config;
 
-import com.example.Ecommerce_DemoProject.repository.UserRepository;
+import com.example.Ecommerce_DemoProject.security.AuthenticatedUser;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;
@@ -15,14 +15,13 @@ import java.util.UUID;
 public class AuditingConfig {
 
     @Bean(name = "auditorAware")
-    public AuditorAware<UUID> auditorAware(UserRepository userRepository) {
+    public AuditorAware<UUID> auditorAware() {
         return () -> Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
                 .filter(Authentication::isAuthenticated)
                 .filter(authentication -> !(authentication instanceof AnonymousAuthenticationToken))
-                .map(Authentication::getName)
-                .filter(name -> name != null && !name.isBlank())
-                .filter(name -> !"anonymousUser".equalsIgnoreCase(name))
-                .flatMap(userRepository::findByEmail)
-                .map(user -> user.getId());
+                .map(Authentication::getPrincipal)
+                .filter(AuthenticatedUser.class::isInstance)
+                .map(AuthenticatedUser.class::cast)
+                .map(AuthenticatedUser::getId);
     }
 }
