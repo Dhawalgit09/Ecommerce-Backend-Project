@@ -32,6 +32,11 @@ services:
       mysql:
         condition: service_healthy
 
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+
     ports:
       - "8080:8080"
 

@@ -1,82 +1,78 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
 import com.example.Ecommerce_DemoProject.exception.InvalidRequestException;
-import com.example.Ecommerce_DemoProject.i18n.MessageResolver;
 import com.example.Ecommerce_DemoProject.service.ImageStorageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.services.s3.model.S3Object;
 
 import java.io.IOException;
-import java.nio.file.*;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 @Service
 public class ImageStorageServiceImpl implements ImageStorageService {
 
     private static final List<String> ALLOWED_EXTENSIONS =
             List.of("jpg", "jpeg", "png", "bmp");
+    private static final Logger log = LoggerFactory.getLogger(ImageStorageServiceImpl.class);
 
-    private final Path basePath;
-    private final MessageResolver messageResolver;
+    private final S3Client s3Client;
+    private final String bucketName;
+    private final String baseUrl;
 
     public ImageStorageServiceImpl(
-            @Value("${app.images.base-path}") String basePath,
-            MessageResolver messageResolver
+            S3Client s3Client,
+            @Value("${aws.s3.bucket-name}") String bucketName,
+            @Value("${aws.s3.base-url}") String baseUrl
     ) {
-        this.basePath = Paths.get(basePath).toAbsolutePath().normalize();
-        this.messageResolver = messageResolver;
+        this.s3Client = s3Client;
+        this.bucketName = bucketName;
+        this.baseUrl = baseUrl;
     }
 
     @Override
     public void saveUserImage(UUID userId, MultipartFile image) {
         validateImage(image);
 
-        Path userDirectory = basePath.resolve("users");
-        createDirectories(userDirectory);
-        deleteMatchingFiles(userDirectory, userId.toString());
+        String extension = getExtension(image);
+        String keyPrefix = "users/" + userId;
 
-        saveFile(image, userDirectory.resolve(userId + "." + getExtension(image)));
+        deleteObjectsByPrefix(keyPrefix + ".");
+        uploadFile(keyPrefix + "." + extension, image);
     }
 
     @Override
     public String getUserImageUrl(UUID userId) {
-        Path userDirectory = basePath.resolve("users");
-        return findSingleFileUrl(userDirectory, userId.toString(), "users");
+        return findSingleFileUrl("users/" + userId + ".");
     }
 
     @Override
     public void saveVariationPrimaryImage(UUID productId, UUID variationId, MultipartFile image) {
         validateImage(image);
 
-        Path variationDirectory = basePath
-                .resolve("products")
-                .resolve(productId.toString())
-                .resolve("variations");
+        String extension = getExtension(image);
+        String keyPrefix = "products/" + productId + "/variations/" + variationId;
 
-        createDirectories(variationDirectory);
-        deleteMatchingFiles(variationDirectory, variationId.toString());
-
-        saveFile(image, variationDirectory.resolve(variationId + "." + getExtension(image)));
+        deleteObjectsByPrefix(keyPrefix + ".");
+        uploadFile(keyPrefix + "." + extension, image);
     }
 
     @Override
     public String getVariationPrimaryImageUrl(UUID productId, UUID variationId) {
-        Path variationDirectory = basePath
-                .resolve("products")
-                .resolve(productId.toString())
-                .resolve("variations");
-
-        return findSingleFileUrl(
-                variationDirectory,
-                variationId.toString(),
-                "products/" + productId + "/variations"
-        );
+        return findSingleFileUrl("products/" + productId + "/variations/" + variationId + ".");
     }
 
     @Override
@@ -85,19 +81,13 @@ public class ImageStorageServiceImpl implements ImageStorageService {
             UUID variationId,
             List<MultipartFile> images
     ) {
-        Path secondaryDirectory = basePath
-                .resolve("products")
-                .resolve(productId.toString())
-                .resolve("variations")
-                .resolve(variationId.toString());
+        String keyPrefix = "products/" + productId + "/variations/" + variationId + "/";
 
-        deleteDirectoryContents(secondaryDirectory);
+        deleteObjectsByPrefix(keyPrefix);
 
         if (images == null || images.isEmpty()) {
             return;
         }
-
-        createDirectories(secondaryDirectory);
 
         int index = 1;
         for (MultipartFile image : images) {
@@ -106,34 +96,20 @@ public class ImageStorageServiceImpl implements ImageStorageService {
             }
 
             validateImage(image);
-            String fileName = "secondary-" + index + "." + getExtension(image);
-            saveFile(image, secondaryDirectory.resolve(fileName));
+            String key = keyPrefix + "secondary-" + index + "." + getExtension(image);
+            uploadFile(key, image);
             index++;
         }
     }
 
     @Override
     public List<String> getVariationSecondaryImageUrls(UUID productId, UUID variationId) {
-        Path secondaryDirectory = basePath
-                .resolve("products")
-                .resolve(productId.toString())
-                .resolve("variations")
-                .resolve(variationId.toString());
-
-        if (!Files.exists(secondaryDirectory) || !Files.isDirectory(secondaryDirectory)) {
-            return List.of();
-        }
-
-        try (Stream<Path> files = Files.list(secondaryDirectory)) {
-            return files
-                    .filter(Files::isRegularFile)
-                    .sorted(Comparator.comparing(path -> path.getFileName().toString()))
-                    .map(path -> "/images/products/" + productId + "/variations/"
-                            + variationId + "/" + path.getFileName())
-                    .toList();
-        } catch (IOException ex) {
-            throw new InvalidRequestException("exception.image.read.files");
-        }
+        String keyPrefix = "products/" + productId + "/variations/" + variationId + "/";
+        return listObjectsByPrefix(keyPrefix).stream()
+                .map(S3Object::key)
+                .sorted(Comparator.naturalOrder())
+                .map(this::buildFileUrl)
+                .toList();
     }
 
     @Override
@@ -160,77 +136,60 @@ public class ImageStorageServiceImpl implements ImageStorageService {
                 .toLowerCase(Locale.ROOT);
     }
 
-    private void saveFile(MultipartFile image, Path filePath) {
+    private void uploadFile(String key, MultipartFile image) {
         try {
-            Files.copy(image.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException ex) {
+            PutObjectRequest request = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(key)
+                    .contentType(image.getContentType())
+                    .build();
+
+            s3Client.putObject(request, RequestBody.fromBytes(image.getBytes()));
+        } catch (IOException | S3Exception ex) {
+            log.error("Failed to upload image to S3. bucket={}, key={}", bucketName, key, ex);
             throw new InvalidRequestException("exception.image.save.failed");
         }
     }
 
-    private void createDirectories(Path directory) {
-        try {
-            Files.createDirectories(directory);
-        } catch (IOException ex) {
-            throw new InvalidRequestException("exception.image.directory.createFailed");
-        }
-    }
-
-    private void deleteMatchingFiles(Path directory, String prefix) {
-        if (!Files.exists(directory) || !Files.isDirectory(directory)) {
-            return;
-        }
-
-        try (Stream<Path> files = Files.list(directory)) {
-            files.filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().startsWith(prefix + "."))
-                    .forEach(this::deleteFile);
-        } catch (IOException ex) {
-            throw new InvalidRequestException("exception.image.update.failed");
-        }
-    }
-
-    private String findSingleFileUrl(Path directory, String prefix, String urlPrefix) {
-        if (!Files.exists(directory) || !Files.isDirectory(directory)) {
-            return null;
-        }
-
-        try (Stream<Path> files = Files.list(directory)) {
-            return files
-                    .filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().startsWith(prefix + "."))
-                    .map(path -> "/images/" + urlPrefix + "/" + path.getFileName())
-                    .findFirst()
-                    .orElse(null);
-        } catch (IOException ex) {
-            throw new InvalidRequestException("exception.image.read.file");
-        }
-    }
-
-    private void deleteDirectoryContents(Path directory) {
-        if (!Files.exists(directory)) {
-            return;
-        }
-
-        try (Stream<Path> walk = Files.walk(directory)) {
-            List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();
-            for (Path path : paths) {
-                if (!path.equals(directory)) {
-                    deleteFile(path);
-                }
+    private void deleteObjectsByPrefix(String prefix) {
+        List<S3Object> objects = listObjectsByPrefix(prefix);
+        for (S3Object object : objects) {
+            try {
+                s3Client.deleteObject(DeleteObjectRequest.builder()
+                        .bucket(bucketName)
+                        .key(object.key())
+                        .build());
+            } catch (S3Exception ex) {
+                log.error("Failed to delete image from S3. bucket={}, key={}", bucketName, object.key(), ex);
+                throw new InvalidRequestException("exception.image.update.failed");
             }
-
-            Files.deleteIfExists(directory);
-        } catch (IOException ex) {
-            throw new InvalidRequestException("exception.image.update.files.failed");
         }
     }
 
-    private void deleteFile(Path path) {
+    private String findSingleFileUrl(String prefix) {
+        return listObjectsByPrefix(prefix).stream()
+                .map(S3Object::key)
+                .findFirst()
+                .map(this::buildFileUrl)
+                .orElse(null);
+    }
+
+    private List<S3Object> listObjectsByPrefix(String prefix) {
         try {
-            Files.deleteIfExists(path);
-        } catch (IOException ex) {
-            throw new InvalidRequestException("exception.image.update.failed");
+            ListObjectsV2Request request = ListObjectsV2Request.builder()
+                    .bucket(bucketName)
+                    .prefix(prefix)
+                    .build();
+
+            ListObjectsV2Response response = s3Client.listObjectsV2(request);
+            return response.contents();
+        } catch (S3Exception ex) {
+            log.error("Failed to list S3 objects. bucket={}, prefix={}", bucketName, prefix, ex);
+            throw new InvalidRequestException("exception.image.read.files");
         }
+    }
+
+    private String buildFileUrl(String key) {
+        return baseUrl + "/" + key;
     }
 }

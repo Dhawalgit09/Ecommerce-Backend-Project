@@ -86,7 +86,6 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/images/**",
                                 "/customer/register",
                                 "/customer/activate",
                                 "/customer/resendactivation",
