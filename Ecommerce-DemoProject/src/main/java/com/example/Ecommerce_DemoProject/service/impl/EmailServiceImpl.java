@@ -6,6 +6,7 @@ import com.example.Ecommerce_DemoProject.scheduler.InventoryReminderEmailItem;
 import com.example.Ecommerce_DemoProject.service.EmailService;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +18,19 @@ public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
     private final MessageResolver messageResolver;
+    private final String fromAddress;
+    private final String adminNotificationAddress;
 
-    public EmailServiceImpl(JavaMailSender mailSender, MessageResolver messageResolver) {
+    public EmailServiceImpl(
+            JavaMailSender mailSender,
+            MessageResolver messageResolver,
+            @Value("${app.mail.from}") String fromAddress,
+            @Value("${app.mail.admin-notifications}") String adminNotificationAddress
+    ) {
         this.mailSender = mailSender;
         this.messageResolver = messageResolver;
+        this.fromAddress = fromAddress;
+        this.adminNotificationAddress = adminNotificationAddress;
     }
 
     @Override
@@ -32,6 +42,7 @@ public class EmailServiceImpl implements EmailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
 
+        message.setFrom(fromAddress);
         message.setTo(toEmail);
         message.setSubject(messageResolver.getMessage("email.activation.subject"));
         message.setText(messageResolver.getMessage("email.activation.body", activationLink));
@@ -47,6 +58,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.sellerRegistration.subject"));
             message.setText(messageResolver.getMessage("email.sellerRegistration.body"));
@@ -69,6 +81,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(toEmail);
             message.setSubject(messageResolver.getMessage("email.forgotPassword.subject"));
             message.setText(messageResolver.getMessage("email.forgotPassword.body", resetLink));
@@ -88,6 +101,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.passwordResetSuccess.subject"));
             message.setText(messageResolver.getMessage("email.passwordResetSuccess.body"));
@@ -107,6 +121,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.customerActivated.subject"));
             message.setText(messageResolver.getMessage("email.customerActivated.body"));
@@ -126,6 +141,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.customerDeactivated.subject"));
             message.setText(messageResolver.getMessage("email.customerDeactivated.body"));
@@ -145,6 +161,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.sellerActivated.subject"));
             message.setText(messageResolver.getMessage("email.sellerActivated.body"));
@@ -164,6 +181,7 @@ public class EmailServiceImpl implements EmailService {
 
             SimpleMailMessage message = new SimpleMailMessage();
 
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.sellerDeactivated.subject"));
             message.setText(messageResolver.getMessage("email.sellerDeactivated.body"));
@@ -181,6 +199,7 @@ public class EmailServiceImpl implements EmailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
 
+        message.setFrom(fromAddress);
         message.setTo(email);
         message.setSubject(messageResolver.getMessage("email.passwordUpdated.subject"));
         message.setText(messageResolver.getMessage("email.passwordUpdated.body"));
@@ -194,7 +213,8 @@ public class EmailServiceImpl implements EmailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
 
-        message.setTo("dhawalsrivastava2583@gmail.com");
+        message.setFrom(fromAddress);
+        message.setTo(adminNotificationAddress);
         message.setSubject(messageResolver.getMessage("email.productCreated.subject"));
         message.setText(messageResolver.getMessage("email.productCreated.body", productName, sellerEmail));
 
@@ -206,6 +226,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendProductActivatedEmail(String email, String productName) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.productActivated.subject"));
             message.setText(messageResolver.getMessage("email.productActivated.body", productName));
@@ -220,6 +241,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendProductDeactivatedEmail(String email, String productName) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.productDeactivated.subject"));
             message.setText(messageResolver.getMessage("email.productDeactivated.body", productName));
@@ -238,6 +260,7 @@ public class EmailServiceImpl implements EmailService {
     ) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromAddress);
             message.setTo(email);
             message.setSubject(messageResolver.getMessage("email.inventoryReminder.subject"));
             message.setText(buildInventoryReminderBody(sellerName, items));

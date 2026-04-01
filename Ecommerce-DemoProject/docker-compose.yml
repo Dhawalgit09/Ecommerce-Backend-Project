@@ -33,9 +33,18 @@ services:
         condition: service_healthy
 
     environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-container:3306/ecommerce_db
+      SPRING_DATASOURCE_USERNAME: adminuser
+      SPRING_DATASOURCE_PASSWORD: hello
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_REGION: ${AWS_REGION:-ap-south-1}
+      MAIL_HOST: ${MAIL_HOST:-email-smtp.ap-south-1.amazonaws.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      APP_MAIL_FROM: ${APP_MAIL_FROM}
+      APP_MAIL_ADMIN_NOTIFICATIONS: ${APP_MAIL_ADMIN_NOTIFICATIONS}
 
     ports:
       - "8080:8080"
