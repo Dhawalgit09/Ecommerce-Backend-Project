@@ -4,10 +4,10 @@ services:
     container_name: mysql-container
 
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: ecommerce_db
-      MYSQL_USER: adminuser
-      MYSQL_PASSWORD: hello
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
 
     ports:
       - "3307:3306"
@@ -24,6 +24,16 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7
+    container_name: redis-container
+
+    ports:
+      - "6379:6379"
+
+    networks:
+      - ecommerce-network
+
   app:
     build: .
     container_name: ecommerce-app
@@ -31,11 +41,15 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      redis:
+        condition: service_started
 
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-container:3306/ecommerce_db
-      SPRING_DATASOURCE_USERNAME: adminuser
-      SPRING_DATASOURCE_PASSWORD: hello
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST:-redis-container}
+      SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_REGION: ${AWS_REGION:-ap-south-1}
@@ -45,6 +59,9 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       APP_MAIL_FROM: ${APP_MAIL_FROM}
       APP_MAIL_ADMIN_NOTIFICATIONS: ${APP_MAIL_ADMIN_NOTIFICATIONS}
+      APP_SECURITY_JWT_SECRET: ${APP_SECURITY_JWT_SECRET}
+      APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-dhawalsrivastava2583@gmail.com}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD}
 
     ports:
       - "8080:8080"

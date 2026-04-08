@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
+import com.example.Ecommerce_DemoProject.config.CacheConfig;
 import com.example.Ecommerce_DemoProject.dto.product.AddProductRequestDto;
 import com.example.Ecommerce_DemoProject.dto.product.AddProductVariationRequestDto;
 import com.example.Ecommerce_DemoProject.dto.product.ProductResponseDto;
@@ -23,6 +24,7 @@ import com.example.Ecommerce_DemoProject.service.EmailService;
 import com.example.Ecommerce_DemoProject.service.ImageStorageService;
 import com.example.Ecommerce_DemoProject.service.MetadataValidator;
 import com.example.Ecommerce_DemoProject.service.SellerProductService;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -162,6 +164,7 @@ public class SellerProductServiceImpl implements SellerProductService {
     }
 
     @Override
+    @CacheEvict(value = CacheConfig.CUSTOMER_PRODUCT_VIEW_CACHE, key = "#dto.productId")
     @Transactional
     public ProductVariationResponseDto addVariation(
             AddProductVariationRequestDto dto,
@@ -386,6 +389,7 @@ public class SellerProductServiceImpl implements SellerProductService {
     }
 
     @Override
+    @CacheEvict(value = CacheConfig.CUSTOMER_PRODUCT_VIEW_CACHE, key = "#productId")
     @Transactional
     public void deleteProduct(UUID productId) {
 
@@ -413,6 +417,7 @@ public class SellerProductServiceImpl implements SellerProductService {
     }
 
     @Override
+    @CacheEvict(value = CacheConfig.CUSTOMER_PRODUCT_VIEW_CACHE, key = "#productId")
     @Transactional
     public ProductResponseDto updateProduct(UUID productId, UpdateProductRequestDto dto) {
 
@@ -470,6 +475,7 @@ public class SellerProductServiceImpl implements SellerProductService {
     }
 
     @Override
+    @CacheEvict(value = CacheConfig.CUSTOMER_PRODUCT_VIEW_CACHE, key = "#result.productId")
     @Transactional
     public ProductVariationResponseDto updateProductVariation(
             UUID variationId,

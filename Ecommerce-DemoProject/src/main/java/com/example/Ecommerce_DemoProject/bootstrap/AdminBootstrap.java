@@ -8,6 +8,7 @@ import com.example.Ecommerce_DemoProject.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -22,21 +23,25 @@ public class AdminBootstrap implements CommandLineRunner {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String adminEmail;
+    private final String adminPassword;
 
     public AdminBootstrap(
             UserRepository userRepository,
             RoleRepository roleRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            @Value("${app.bootstrap.admin.email}") String adminEmail,
+            @Value("${app.bootstrap.admin.password}") String adminPassword
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminEmail = adminEmail;
+        this.adminPassword = adminPassword;
     }
 
     @Override
     public void run(String... args) throws Exception {
-
-        String adminEmail = "dhawalsrivastava2583@gmail.com";
 
         if (userRepository.findByEmail(adminEmail).isPresent()) {
             logger.info("Default admin user already exists");
@@ -48,7 +53,7 @@ public class AdminBootstrap implements CommandLineRunner {
 
         User admin = new User();
         admin.setEmail(adminEmail);
-        admin.setPassword(passwordEncoder.encode("Admin@123"));
+        admin.setPassword(passwordEncoder.encode(adminPassword));
         admin.setFirstName("Super");
         admin.setLastName("Admin");
         admin.setPhoneNumber("8090056035");

@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
+import com.example.Ecommerce_DemoProject.config.CacheConfig;
 import com.example.Ecommerce_DemoProject.dto.product.CustomerProductListResponseDto;
 import com.example.Ecommerce_DemoProject.dto.product.ProductVariationResponseDto;
 import com.example.Ecommerce_DemoProject.entity.Category;
@@ -15,6 +16,7 @@ import com.example.Ecommerce_DemoProject.service.AdminProductService;
 import com.example.Ecommerce_DemoProject.service.EmailService;
 import com.example.Ecommerce_DemoProject.service.ImageStorageService;
 import com.example.Ecommerce_DemoProject.service.MetadataValidator;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -193,6 +195,7 @@ public class AdminProductServiceImpl implements AdminProductService {
     }
 
     @Override
+    @CacheEvict(value = CacheConfig.CUSTOMER_PRODUCT_VIEW_CACHE, key = "#productId")
     @Transactional
     public void activateDeactivateProduct(UUID productId, boolean active) {
 

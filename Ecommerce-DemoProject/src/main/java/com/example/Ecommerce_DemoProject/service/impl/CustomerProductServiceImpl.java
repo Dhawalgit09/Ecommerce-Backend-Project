@@ -1,5 +1,6 @@
 package com.example.Ecommerce_DemoProject.service.impl;
 
+import com.example.Ecommerce_DemoProject.config.CacheConfig;
 import com.example.Ecommerce_DemoProject.dto.product.CustomerProductListResponseDto;
 import com.example.Ecommerce_DemoProject.dto.product.CustomerProductViewResponseDto;
 import com.example.Ecommerce_DemoProject.dto.product.ProductVariationResponseDto;
@@ -14,6 +15,7 @@ import com.example.Ecommerce_DemoProject.repository.ProductVariationRepository;
 import com.example.Ecommerce_DemoProject.service.CustomerProductService;
 import com.example.Ecommerce_DemoProject.service.ImageStorageService;
 import com.example.Ecommerce_DemoProject.service.MetadataValidator;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -81,6 +83,11 @@ public class CustomerProductServiceImpl implements CustomerProductService {
     }
 
     @Override
+    @Cacheable(
+            value = CacheConfig.CUSTOMER_PRODUCT_VIEW_CACHE,
+            key = "#productId",
+            unless = "#result == null"
+    )
     @Transactional(readOnly = true)
     public CustomerProductViewResponseDto viewProduct(UUID productId) {
 

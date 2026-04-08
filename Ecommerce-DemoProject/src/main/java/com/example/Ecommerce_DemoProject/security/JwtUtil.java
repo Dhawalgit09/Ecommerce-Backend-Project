@@ -3,12 +3,11 @@ package com.example.Ecommerce_DemoProject.security;
 import com.example.Ecommerce_DemoProject.entity.Role;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-
 import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.List;
@@ -17,17 +16,13 @@ import java.util.Set;
 @Component
 public class JwtUtil {
 
-//    private final SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);;
-//
-//    private final long EXPIRATION = 86400000;
-
-    private final String SECRET =
-            "my-super-secure-secret-key-for-jwt-authentication-1234567890";
-
-    private final SecretKey key =
-            Keys.hmacShaKeyFor(SECRET.getBytes());
+    private final SecretKey key;
 
     private final long EXPIRATION = 15 * 60 * 1000;
+
+    public JwtUtil(@Value("${app.security.jwt.secret}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+    }
 
     public String generateToken(String email, Set<Role> roles) {
 
