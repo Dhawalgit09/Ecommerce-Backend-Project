@@ -19,19 +19,18 @@ import com.example.Ecommerce_DemoProject.repository.CategoryMetadataFieldValuesR
 import com.example.Ecommerce_DemoProject.repository.CategoryRepository;
 import com.example.Ecommerce_DemoProject.repository.ProductRepository;
 import com.example.Ecommerce_DemoProject.service.AdminCategoryService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.Flow;
 import java.util.stream.Collectors;
-
 @Service
 public class AdminCategoryServiceImpl implements AdminCategoryService {
-
     private static final int MAX_PAGE_SIZE = 50;
-
     private final CategoryMetadataFieldRepository metadataFieldRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
